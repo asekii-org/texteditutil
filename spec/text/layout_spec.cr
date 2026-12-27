@@ -84,4 +84,43 @@ describe Layout do
     layout.prepare(8, true, 8)
     layout.rows(0).size.should eq(3)
   end
+
+  describe "with hidden lines" do
+    it "merges ranges and keeps the first line" do
+      layout = layout("a\n" * 20)
+      layout.hidden = [8...10, 3..5, 4...8, 0...2, 15...15]
+      layout.hidden.should eq([1...2, 3...10])
+      layout.hidden?(2).should be_false
+      layout.hidden?(9).should be_true
+      layout.hidden?(10).should be_false
+    end
+
+    it "moves over them" do
+      layout = layout("a\none two three\nx\ny\nb\n", 8)
+      layout.hidden = [2...4]
+      layout.advance({1, 1}, 1).should eq({4, 0})
+      layout.advance({4, 0}, -1).should eq({1, 1})
+      layout.advance({4, 0}, -3).should eq({0, 0})
+      layout.line_after(1).should eq(4)
+      layout.line_before(4).should eq(1)
+      layout.line_after(4).should be_nil
+      layout.line_before(0).should be_nil
+    end
+
+    it "stops before those at the end" do
+      layout = layout("a\nb\nc\n")
+      layout.hidden = [1...9]
+      layout.advance({0, 0}, 5).should eq({0, 0})
+      layout.line_after(0).should be_nil
+    end
+
+    it "shows the line before in their place" do
+      layout = layout("a\nb\nc\nd\n")
+      layout.hidden = [2...4]
+      layout.place(Coord.new(3, 0)).should eq({1, 0})
+      layout.clamp({3, 0}).should eq({1, 0})
+      layout.hidden = [] of Range(Int32, Int32)
+      layout.place(Coord.new(3, 0)).should eq({3, 0})
+    end
+  end
 end

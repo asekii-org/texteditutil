@@ -21,7 +21,8 @@ dependencies:
 ```crystal
 require "texteditutil"         # everything except tree-sitter
 require "texteditutil/layout"  # Layout: wrapped rows and cells of a buffer; prepare
-                          # (width, wrap, tabstop) before reading and after edits
+                          # (width, wrap, tabstop) before reading and after edits;
+                          # hidden= leaves out lines, set it again after edits
 require "texteditutil/keys"    # Keys: Kakoune keys as data; moves/selects/searches(C)
                           # -> Array(Entry(C)), C = the host's own effects
 require "texteditutil/syntax"  # Buffer#syntax, Options::FILETYPE/PARSE_TIMEOUT,

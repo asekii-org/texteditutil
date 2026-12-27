@@ -5,6 +5,13 @@ module TextEditUtil
   # columns, wrapping long lines when asked.
   #
   # `#prepare` must run before the rows are read, and again after each edit.
+  #
+  # Lines can be left out, as for closed folds:
+  #
+  # ```
+  # layout.hidden = [3...10]
+  # layout.advance({2, 0}, 1) # => {10, 0}
+  # ```
   class Layout
     # Lines whose rows are kept before the cache starts over.
     CACHED_LINES = 4096
@@ -51,6 +58,9 @@ module TextEditUtil
     @wrap = true
     @tabstop = 8
 
+    # Returns the lines left out, as sorted exclusive ranges that do not touch.
+    getter hidden = [] of Range(Int32, Int32)
+
     # Lays out the lines of *buffer*.
     def initialize(@buffer : Buffer)
       @rows = {} of Int32 => Array(Row)
@@ -73,6 +83,56 @@ module TextEditUtil
       @buffer.line_count.to_i
     end
 
+    # Leaves out the lines of *ranges*, which may overlap and come in any order. The first line always shows.
+    #
+    # The ranges do not follow edits: set them again after one that moves lines.
+    def hidden=(ranges : Enumerable(Range(Int32, Int32))) : Enumerable(Range(Int32, Int32))
+      sorted = ranges.compact_map do |range|
+        first = Math.max(range.begin, 1)
+        stop = range.excludes_end? ? range.end : range.end + 1
+        first...stop if stop > first
+      end
+      sorted.sort_by!(&.begin)
+      merged = [] of Range(Int32, Int32)
+      sorted.each do |range|
+        if (last = merged.last?) && range.begin <= last.end
+          merged[-1] = last.begin...Math.max(last.end, range.end)
+        else
+          merged << range
+        end
+      end
+      @hidden = merged
+      ranges
+    end
+
+    # Returns whether *line* is left out.
+    def hidden?(line : Int32) : Bool
+      !hidden_around(line).nil?
+    end
+
+    # Returns *line*, or the last line shown before it when it is left out.
+    def shown_line(line : Int32) : Int32
+      hidden_around(line).try { |range| range.begin - 1 } || line
+    end
+
+    # Returns the line shown after *line*, or nil when it is the last one.
+    def line_after(line : Int32) : Int32?
+      line += 1
+      line = hidden_around(line).try(&.end) || line
+      line if line < line_count
+    end
+
+    # Returns the line shown before *line*, or nil when it is the first one.
+    def line_before(line : Int32) : Int32?
+      shown_line(line - 1) if line > 0
+    end
+
+    private def hidden_around(line : Int32) : Range(Int32, Int32)?
+      return if @hidden.empty?
+      range = @hidden.bsearch { |hidden| hidden.end > line }
+      range if range && range.begin <= line
+    end
+
     # Returns the rows of *line*, counted from 0.
     def rows(line : Int32) : Array(Row)
       @rows[line]? || begin
@@ -87,32 +147,36 @@ module TextEditUtil
       rows(place[0])[place[1]]
     end
 
-    # Returns the place that shows *coord*.
+    # Returns the place that shows *coord*, or the start of the last line shown before it when its line is left out.
     def place(coord : Coord) : Place
       line = coord.line.to_i
+      shown = shown_line(line)
+      return {shown, 0} unless shown == line
       byte = coord.column.to_i
       {line, rows(line).rindex { |row| row.begin_byte <= byte } || 0}
     end
 
     # Returns the place *count* rows below *place*, or above for a negative count,
-    # held within the buffer.
+    # held within the buffer. Lines left out do not count.
     def advance(place : Place, count : Int32) : Place
       line, row = place
       row += count
-      while row < 0 && line > 0
-        line -= 1
+      while row < 0 && (before = line_before(line))
+        line = before
         row += rows(line).size
       end
-      while row >= (size = rows(line).size) && line < line_count - 1
+      while row >= (size = rows(line).size) && (after = line_after(line))
         row -= size
-        line += 1
+        line = after
       end
       {line, row.clamp(0, rows(line).size - 1)}
     end
 
-    # Returns *place* held within the buffer.
+    # Returns *place* held within the lines that show.
     def clamp(place : Place) : Place
       line = place[0].clamp(0, line_count - 1)
+      shown = shown_line(line)
+      return {shown, 0} unless shown == line
       {line, place[1].clamp(0, rows(line).size - 1)}
     end
 
