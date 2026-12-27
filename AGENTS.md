@@ -129,23 +129,23 @@ Enum arguments accept symbols (`Goto.new(:buffer_end)`).
 `scope[TextEditUtil::Options::X] = value` on an `Editor`, `Buffer` or `View`;
 lower scopes inherit. `scope.unset(option)`, `scope.local?(option)`.
 
-| Option | Type | Default |
-|---|---|---|
-| `ALIGNTAB` | `Bool` | `false` |
-| `AUTOCOMPLETE` | `Bool` | `true` |
-| `COMMENT_LINE` | `String` | `"#"` |
-| `COMMENT_BLOCK_BEGIN`, `COMMENT_BLOCK_END` | `String` | `""` |
-| `COMPLETERS` | `Indexable(Completer)` | `{Filenames.new, Words.new(all_buffers: true)}` |
-| `DISABLED_HOOKS` | `Pattern?` | `nil` (matches hook group names) |
-| `EXTRA_WORD_CHARS` | `Indexable(Char)` | `{'_'}` |
-| `IGNORED_FILES` | `Pattern` | `^(\..*\|.*\.(o\|so\|a))$` |
-| `INDENTWIDTH` | `Int32` | `4`; `0` = tabs |
-| `MATCHING_PAIRS` | `Indexable(Char)` | `( ) { } [ ] < >` |
-| `PATH` | `Indexable(String)` | `{"./", "%/", "/usr/include"}` |
-| `STATIC_WORDS` | `Indexable(String)` | empty |
-| `TABSTOP` | `Int32` | `8` |
-| `FILETYPE` (syntax) | `String?` | `nil`; set by `buffers.open` from the path |
-| `PARSE_TIMEOUT` (syntax) | `Time::Span` | `500.milliseconds` |
+| Option                                     | Type                   | Default                                         |
+|--------------------------------------------|------------------------|-------------------------------------------------|
+| `ALIGNTAB`                                 | `Bool`                 | `false`                                         |
+| `AUTOCOMPLETE`                             | `Bool`                 | `true`                                          |
+| `COMMENT_LINE`                             | `String`               | `"#"`                                           |
+| `COMMENT_BLOCK_BEGIN`, `COMMENT_BLOCK_END` | `String`               | `""`                                            |
+| `COMPLETERS`                               | `Indexable(Completer)` | `{Filenames.new, Words.new(all_buffers: true)}` |
+| `DISABLED_HOOKS`                           | `Pattern?`             | `nil` (matches hook group names)                |
+| `EXTRA_WORD_CHARS`                         | `Indexable(Char)`      | `{'_'}`                                         |
+| `IGNORED_FILES`                            | `Pattern`              | `^(\..*\|.*\.(o\|so\|a))$`                      |
+| `INDENTWIDTH`                              | `Int32`                | `4`; `0` = tabs                                 |
+| `MATCHING_PAIRS`                           | `Indexable(Char)`      | `( ) { } [ ] < >`                               |
+| `PATH`                                     | `Indexable(String)`    | `{"./", "%/", "/usr/include"}`                  |
+| `STATIC_WORDS`                             | `Indexable(String)`    | empty                                           |
+| `TABSTOP`                                  | `Int32`                | `8`                                             |
+| `FILETYPE` (syntax)                        | `String?`              | `nil`; set by `buffers.open` from the path      |
+| `PARSE_TIMEOUT` (syntax)                   | `Time::Span`           | `500.milliseconds`                              |
 
 Setting an option fires `OptionChanged(scope, option)`.
 
@@ -172,18 +172,18 @@ resolve through `SyntaxLanguage.configurations=` (empty by default).
 
 ## Errors
 
-| Exception | Typical messages |
-|---|---|
-| `ActionError` | `no definition found`, `nothing to paste`, `no search pattern`, `register 'x' is empty`, `not in insert mode`, `already in insert mode`, `no previous jump`, `no next jump`, `no last buffer`, `unable to find file 'x'`, `recursive macros call detected`, `macros can only use the '@' and alphabetic registers`, `selections can only be saved to the '^' and alphabetic registers`, `The 'comment_line' option is empty, could not comment the line`, `no syntax tree for this buffer`, `no symbol under the cursor` |
-| `NoSelectionsError` | `nothing selected`, `no selections remaining`, `no matches found: '<pattern>'`, `All selections wrapped` |
-| `ReadOnlyError` | `buffer is read-only`, `cannot overwrite the file of a read-only buffer` |
-| `BufferError` | `buffer name is already in use: 'x'` |
-| `RegisterError` | `no such register: 'x'`, `register 'x' is read-only`, `register 'x' is computed from the selections` |
-| `PatternError` (`ArgumentError`) | `regex parse error: <reason> at '<source with <<<HERE>>>>'` |
-| `HookError` | `hook handler raised: <msg>`; `#errors` holds every handler error, raised after all handlers ran |
-| `ArgumentError` | `cannot save a buffer without a path`, `buffer is not managed by this editor`, `'x' does not follow <line>.<column>,<line>.<column> format`, `the two selection lists don't have the same number of elements (2 vs 1)` |
-| `File::AlreadyExistsError` | `Buffer#save(path)` onto another existing file without `force: true` |
-| `TreeSitter::QueryError` | a query file does not compile |
+| Exception                        | Typical messages                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+|----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ActionError`                    | `no definition found`, `nothing to paste`, `no search pattern`, `register 'x' is empty`, `not in insert mode`, `already in insert mode`, `no previous jump`, `no next jump`, `no last buffer`, `unable to find file 'x'`, `recursive macros call detected`, `macros can only use the '@' and alphabetic registers`, `selections can only be saved to the '^' and alphabetic registers`, `The 'comment_line' option is empty, could not comment the line`, `no syntax tree for this buffer`, `no symbol under the cursor` |
+| `NoSelectionsError`              | `nothing selected`, `no selections remaining`, `no matches found: '<pattern>'`, `All selections wrapped`                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `ReadOnlyError`                  | `buffer is read-only`, `cannot overwrite the file of a read-only buffer`                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `BufferError`                    | `buffer name is already in use: 'x'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `RegisterError`                  | `no such register: 'x'`, `register 'x' is read-only`, `register 'x' is computed from the selections`                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `PatternError` (`ArgumentError`) | `regex parse error: <reason> at '<source with <<<HERE>>>>'`                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `HookError`                      | `hook handler raised: <msg>`; `#errors` holds every handler error, raised after all handlers ran                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `ArgumentError`                  | `cannot save a buffer without a path`, `buffer is not managed by this editor`, `'x' does not follow <line>.<column>,<line>.<column> format`, `the two selection lists don't have the same number of elements (2 vs 1)`                                                                                                                                                                                                                                                                                                   |
+| `File::AlreadyExistsError`       | `Buffer#save(path)` onto another existing file without `force: true`                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `TreeSitter::QueryError`         | a query file does not compile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Extension points
 

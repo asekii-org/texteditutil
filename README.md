@@ -117,14 +117,14 @@ function of a buffer and a selection.
 `TextEditUtil::Actions` holds one struct per Kakoune command; each doc comment
 names its key. Enum arguments accept symbols.
 
-| Group | Actions |
-|---|---|
-| Moving and selecting | `MoveCursor`, `Goto`, `GotoLine`, `SelectWord`, `SelectToChar`, `SelectToLineEnd`, `SelectToLineBegin`, `SelectWholeLines`, `TrimPartialLines`, `SelectMatching`, `SelectAll`, `SelectObject`, `SelectSurrounding`, `RepeatLastSelect` |
-| Shaping selections | `SplitLines`, `SelectBoundaries`, `Trim`, `CopyToNextLines`, `Duplicate`, `Collapse`, `Flip`, `EnsureForward`, `MergeConsecutive`, `MergeOverlapping`, `KeepSelection`, `RemoveSelection`, `RotateSelections` |
-| Editing | `Delete`, `Change`, `Yank`, `Paste`, `ReplaceChars`, `ChangeCase`, `Indent`, `Deindent`, `JoinLines`, `Align`, `CopyIndent`, `TabsToSpaces`, `SpacesToTabs`, `AddEmptyLines`, `RotateContents`, `ToggleComment` |
-| Insert mode | `EnterInsert`, `Type`, `EraseBefore`, `EraseAfter`, `MoveInsertCursor`, `InsertRegister`, `ExitInsert`, `RepeatLastInsert`, `CommitUndoGroup`, `UpdateCompletion`, `ExplicitComplete`, `SelectCandidate`, `ToggleAutoComplete` |
-| Search | `Search`, `SearchNext`, `SelectMatches`, `SplitMatches`, `KeepMatching`, `UseSelectionAsPattern` |
-| History, registers, buffers | `Undo`, `MoveInHistory`, `UndoSelections`, `SaveSelections`, `RestoreSelections`, `PushJump`, `JumpBackward`, `JumpForward`, `ToggleMacroRecording`, `ReplayMacro`, `SwitchBuffer`, `GotoLastBuffer`, `GotoFile` |
+| Group                          | Actions                                                                                                                                                                                                                                        |
+|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Moving and selecting           | `MoveCursor`, `Goto`, `GotoLine`, `SelectWord`, `SelectToChar`, `SelectToLineEnd`, `SelectToLineBegin`, `SelectWholeLines`, `TrimPartialLines`, `SelectMatching`, `SelectAll`, `SelectObject`, `SelectSurrounding`, `RepeatLastSelect`         |
+| Shaping selections             | `SplitLines`, `SelectBoundaries`, `Trim`, `CopyToNextLines`, `Duplicate`, `Collapse`, `Flip`, `EnsureForward`, `MergeConsecutive`, `MergeOverlapping`, `KeepSelection`, `RemoveSelection`, `RotateSelections`                                  |
+| Editing                        | `Delete`, `Change`, `Yank`, `Paste`, `ReplaceChars`, `ChangeCase`, `Indent`, `Deindent`, `JoinLines`, `Align`, `CopyIndent`, `TabsToSpaces`, `SpacesToTabs`, `AddEmptyLines`, `RotateContents`, `ToggleComment`                                |
+| Insert mode                    | `EnterInsert`, `Type`, `EraseBefore`, `EraseAfter`, `MoveInsertCursor`, `InsertRegister`, `ExitInsert`, `RepeatLastInsert`, `CommitUndoGroup`, `UpdateCompletion`, `ExplicitComplete`, `SelectCandidate`, `ToggleAutoComplete`                 |
+| Search                         | `Search`, `SearchNext`, `SelectMatches`, `SplitMatches`, `KeepMatching`, `UseSelectionAsPattern`                                                                                                                                               |
+| History, registers, buffers    | `Undo`, `MoveInHistory`, `UndoSelections`, `SaveSelections`, `RestoreSelections`, `PushJump`, `JumpBackward`, `JumpForward`, `ToggleMacroRecording`, `ReplayMacro`, `SwitchBuffer`, `GotoLastBuffer`, `GotoFile`                               |
 | Syntax (`texteditutil/syntax`) | `SelectNode`, `ExpandNode`, `ShrinkNode`, `SelectChildren`, `SelectSibling`, `SelectMatchingNode`, `SelectTextObject`, `GotoTextObject`, `SelectReferences`, `GotoDefinition`, `Rename`, `DeleteNode`, `RaiseNode`, `SwapNode`, `IndentByTree` |
 
 New actions subclass `Action`:
@@ -181,23 +181,23 @@ end
 editor.hooks.remove("setup")
 ```
 
-| Option | Default |
-|---|---|
-| `ALIGNTAB` | `false` |
-| `AUTOCOMPLETE` | `true` |
-| `COMMENT_LINE` | `"#"` |
-| `COMMENT_BLOCK_BEGIN`, `COMMENT_BLOCK_END` | `""` |
-| `COMPLETERS` | `{Filenames, Words(all_buffers: true)}` |
-| `DISABLED_HOOKS` | `nil` (a `Pattern` of hook groups) |
-| `EXTRA_WORD_CHARS` | `{'_'}` |
-| `IGNORED_FILES` | `^(\..*\|.*\.(o\|so\|a))$` |
-| `INDENTWIDTH` | `4` (`0` indents with tabs) |
-| `MATCHING_PAIRS` | `( ) { } [ ] < >` |
-| `PATH` | `{"./", "%/", "/usr/include"}` |
-| `STATIC_WORDS` | `[]` |
-| `TABSTOP` | `8` |
-| `FILETYPE` (syntax) | `nil` |
-| `PARSE_TIMEOUT` (syntax) | `500.milliseconds` |
+| Option                                     | Default                                 |
+|--------------------------------------------|-----------------------------------------|
+| `ALIGNTAB`                                 | `false`                                 |
+| `AUTOCOMPLETE`                             | `true`                                  |
+| `COMMENT_LINE`                             | `"#"`                                   |
+| `COMMENT_BLOCK_BEGIN`, `COMMENT_BLOCK_END` | `""`                                    |
+| `COMPLETERS`                               | `{Filenames, Words(all_buffers: true)}` |
+| `DISABLED_HOOKS`                           | `nil` (a `Pattern` of hook groups)      |
+| `EXTRA_WORD_CHARS`                         | `{'_'}`                                 |
+| `IGNORED_FILES`                            | `^(\..*\|.*\.(o\|so\|a))$`              |
+| `INDENTWIDTH`                              | `4` (`0` indents with tabs)             |
+| `MATCHING_PAIRS`                           | `( ) { } [ ] < >`                       |
+| `PATH`                                     | `{"./", "%/", "/usr/include"}`          |
+| `STATIC_WORDS`                             | `[]`                                    |
+| `TABSTOP`                                  | `8`                                     |
+| `FILETYPE` (syntax)                        | `nil`                                   |
+| `PARSE_TIMEOUT` (syntax)                   | `500.milliseconds`                      |
 
 Events are plain structs: `BufferCreate`, `BufferOpenFile`,
 `BufferNewFile`, `BufferClose`, `OptionChanged`, `ActionPre`, `ActionPost`,
@@ -211,19 +211,19 @@ Events are plain structs: `BufferCreate`, `BufferOpenFile`,
 `View#register(name)` and `View#set_register(name, values)` read and write
 registers. Register names follow Kakoune:
 
-| Register | Holds |
-|---|---|
-| `a`–`z` | text, macros, saved selections |
-| `"` | default yank and paste |
-| `^` | default saved selections |
-| `@` | default macro |
-| `/` | search patterns, newest first |
-| `\|`, `:`, `\` | free history registers |
-| `_` | nothing |
-| `%` | buffer name (read-only) |
-| `.` | selection contents (read-only) |
-| `#` | selection indices (read-only) |
-| `0`–`9` | regex capture groups |
+| Register       | Holds                          |
+|----------------|--------------------------------|
+| `a`–`z`        | text, macros, saved selections |
+| `"`            | default yank and paste         |
+| `^`            | default saved selections       |
+| `@`            | default macro                  |
+| `/`            | search patterns, newest first  |
+| `\|`, `:`, `\` | free history registers         |
+| `_`            | nothing                        |
+| `%`            | buffer name (read-only)        |
+| `.`            | selection contents (read-only) |
+| `#`            | selection indices (read-only)  |
+| `0`–`9`        | regex capture groups           |
 
 `ToggleMacroRecording` and `ReplayMacro` record and replay actions in
 `Editor#macros`. `View#jumps` is the jump list `Goto`, `Search` and other
@@ -303,31 +303,31 @@ bytes unless `column_type:` is `ColumnType::Codepoint` or
 
 ### Regex syntax
 
-| Syntax | Matches |
-|---|---|
-| `.` | any character, newlines included |
-| `\N` | any character except a newline |
-| `[abc]` `[^a-z]` | a character class; `\d \w \s \h` work inside |
-| `\d` `\D` | a digit, a non-digit |
-| `\w` `\W` | a word character (letter, digit, `_`), or not |
-| `\s` `\S` | whitespace, or not |
-| `\h` `\H` | horizontal whitespace, or not |
-| `\n \r \t \f \v` | control characters |
-| `\cX` | the control character of letter *X* |
-| `\xHH` | a character by 2 hex digits |
-| `\uHHHHHH` | a character by 6 hex digits |
-| `\Q...\E` | literal text |
-| `^` `$` | the start, the end of a line |
-| `\A` `\z` | the start, the end of the subject |
-| `\b` `\B` | a word boundary, or not |
-| `\K` | resets the start of the match |
-| `(...)` `(?<name>...)` `(?:...)` | capture, named capture, non-capturing group |
-| `a\|b` | either |
-| `* + ? {n} {n,} {n,m}` | greedy quantifiers; add `?` for lazy |
-| `(?=...)` `(?!...)` | lookahead, negative lookahead |
-| `(?<=...)` `(?<!...)` | lookbehind, negative lookbehind |
-| `(?i)` `(?I)` | case-insensitive, case-sensitive from here on |
-| `(?s)` `(?S)` | `.` matches newlines (default), or not |
+| Syntax                           | Matches                                       |
+|----------------------------------|-----------------------------------------------|
+| `.`                              | any character, newlines included              |
+| `\N`                             | any character except a newline                |
+| `[abc]` `[^a-z]`                 | a character class; `\d \w \s \h` work inside  |
+| `\d` `\D`                        | a digit, a non-digit                          |
+| `\w` `\W`                        | a word character (letter, digit, `_`), or not |
+| `\s` `\S`                        | whitespace, or not                            |
+| `\h` `\H`                        | horizontal whitespace, or not                 |
+| `\n \r \t \f \v`                 | control characters                            |
+| `\cX`                            | the control character of letter *X*           |
+| `\xHH`                           | a character by 2 hex digits                   |
+| `\uHHHHHH`                       | a character by 6 hex digits                   |
+| `\Q...\E`                        | literal text                                  |
+| `^` `$`                          | the start, the end of a line                  |
+| `\A` `\z`                        | the start, the end of the subject             |
+| `\b` `\B`                        | a word boundary, or not                       |
+| `\K`                             | resets the start of the match                 |
+| `(...)` `(?<name>...)` `(?:...)` | capture, named capture, non-capturing group   |
+| `a\|b`                           | either                                        |
+| `* + ? {n} {n,} {n,m}`           | greedy quantifiers; add `?` for lazy          |
+| `(?=...)` `(?!...)`              | lookahead, negative lookahead                 |
+| `(?<=...)` `(?<!...)`            | lookbehind, negative lookbehind               |
+| `(?i)` `(?I)`                    | case-insensitive, case-sensitive from here on |
+| `(?s)` `(?S)`                    | `.` matches newlines (default), or not        |
 
 POSIX classes (`[[:digit:]]`) are not supported. Lookarounds hold only
 literals, `.` and classes. Counts go up to 1000. Escaping a non-special
@@ -335,15 +335,15 @@ character raises `PatternError`.
 
 ## Errors
 
-| Exception | Raised when |
-|---|---|
-| `ActionError` | an action cannot run (Kakoune's message, e.g. `nothing to paste`) |
-| `NoSelectionsError` | an action would leave no selection; selections are unchanged |
-| `ReadOnlyError` | editing or saving over a read-only buffer |
-| `BufferError` | a buffer name is already in use |
-| `RegisterError` | an unknown or read-only register |
-| `PatternError` | a regex does not compile (an `ArgumentError`) |
-| `HookError` | hook handlers raised; holds their errors |
+| Exception            | Raised when                                                        |
+|----------------------|--------------------------------------------------------------------|
+| `ActionError`        | an action cannot run (Kakoune's message, e.g. `nothing to paste`)  |
+| `NoSelectionsError`  | an action would leave no selection; selections are unchanged       |
+| `ReadOnlyError`      | editing or saving over a read-only buffer                          |
+| `BufferError`        | a buffer name is already in use                                    |
+| `RegisterError`      | an unknown or read-only register                                   |
+| `PatternError`       | a regex does not compile (an `ArgumentError`)                      |
+| `HookError`          | hook handlers raised; holds their errors                           |
 | `StaleIteratorError` | a `BufferIterator` outlived an edit (with `-Dtexteditutil_checks`) |
 
 ## License
