@@ -109,7 +109,8 @@ Enum arguments accept symbols (`Goto.new(:buffer_end)`).
   (severity `TreeSitter::Diagnostic::Severity`), `Syntax#symbols` → nested
   `SyntaxSymbol(name, kind, range, name_range, children)`,
   `Syntax#selection_ranges(coord)` innermost first. `folds` falls back to
-  multi-line named nodes without `folds.scm`. Query kinds now include
+  multi-line named nodes without `folds.scm`, except those that only list
+  others (statements in a body). Query kinds now include
   `tags.scm` and `diagnostics.scm`.
 - `editor.syntax_index` (`SyntaxIndex`): set `#roots = [dir]` to index files
   (default none). `#definitions/#references/#hover/#callers/#callees/
