@@ -2,7 +2,7 @@
 Search and regex
 ================
 
-Calamus has its own regex engine, a port of Kakoune's. A ``Pattern`` runs
+TextEditUtil has its own regex engine, a port of Kakoune's. A ``Pattern`` runs
 over strings and over buffers, forward and backward, in time linear in the
 length of the text.
 
@@ -11,7 +11,7 @@ Patterns
 
 .. code-block:: crystal
 
-   pattern = Calamus::Pattern.new(%q((?<key>\w+)=(\d+)))
+   pattern = TextEditUtil::Pattern.new(%q((?<key>\w+)=(\d+)))
    match = pattern.match("width=80").not_nil!
    match["key"]        # => "width"
    match[2]            # => "80"
@@ -46,7 +46,7 @@ or the end when *backward*. Anchors and lookarounds see the whole string.
 
 .. code-block:: crystal
 
-   Calamus::Pattern.new(%q(\w+=\d)).match("a=1 b=2", backward: true).try &.[0] # => "b=2"
+   TextEditUtil::Pattern.new(%q(\w+=\d)).match("a=1 b=2", backward: true).try &.[0] # => "b=2"
 
 A ``PatternMatch`` gives each group by index or name: ``#[]`` raises when
 the group did not take part, ``#[]?`` returns ``nil``. ``#byte_begin`` and
@@ -104,14 +104,14 @@ register when given none, and store the pattern they use there:
 
 .. code-block:: crystal
 
-   editor = Calamus::Editor.new
+   editor = TextEditUtil::Editor.new
    view = editor.open_view(editor.buffers.create("s", "let a = 1\nlet bb = 22\n"))
 
-   view.run(Calamus::Actions::Search.new(Calamus::Pattern.new(%q(\d+))))
+   view.run(TextEditUtil::Actions::Search.new(TextEditUtil::Pattern.new(%q(\d+))))
    view.selections.describe # => "1.9,1.9"
-   view.run(Calamus::Actions::SearchNext.new)
+   view.run(TextEditUtil::Actions::SearchNext.new)
    view.selections.describe # => "2.10,2.11"
-   view.run(Calamus::Actions::SearchNext.new(append: true))
+   view.run(TextEditUtil::Actions::SearchNext.new(append: true))
    view.selections.describe # => "1.9,1.9 2.10,2.11"
 
 ``Search.new(pattern = nil, register = '/', backward = false, extend = false, count = 1)``
@@ -140,8 +140,8 @@ register when given none, and store the pattern they use there:
 .. code-block:: crystal
 
    view.run(
-     Calamus::Actions::SelectAll.new,
-     Calamus::Actions::SelectMatches.new(Calamus::Pattern.new(%q((\w+) =)), group: 1),
+     TextEditUtil::Actions::SelectAll.new,
+     TextEditUtil::Actions::SelectMatches.new(TextEditUtil::Pattern.new(%q((\w+) =)), group: 1),
    )
    view.selections.contents # => ["a", "bb"]
 
@@ -162,6 +162,6 @@ Without a view
 
 .. code-block:: crystal
 
-   list = Calamus::SelectionList.parse(buffer, "1.1,1.1")
-   list.search(Calamus::Pattern.new("bb"))
-   Calamus::Selectors.next_match(buffer, list.main, Calamus::Pattern.new(%q(\d+)), backward: true)
+   list = TextEditUtil::SelectionList.parse(buffer, "1.1,1.1")
+   list.search(TextEditUtil::Pattern.new("bb"))
+   TextEditUtil::Selectors.next_match(buffer, list.main, TextEditUtil::Pattern.new(%q(\d+)), backward: true)

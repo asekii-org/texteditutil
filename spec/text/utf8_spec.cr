@@ -58,33 +58,33 @@ describe Utf8 do
   end
 end
 
-describe Calamus::Unicode do
+describe TextEditUtil::Unicode do
   it "classifies characters" do
-    Calamus::Unicode.word?('a').should be_true
-    Calamus::Unicode.word?('_').should be_true
-    Calamus::Unicode.word?('é').should be_true
-    Calamus::Unicode.word?('-').should be_false
-    Calamus::Unicode.word?('-', ['-']).should be_true
-    Calamus::Unicode.word?('-', WordType::BigWord).should be_true
-    Calamus::Unicode.blank?(' ').should be_true
-    Calamus::Unicode.horizontal_blank?('\n').should be_false
-    Calamus::Unicode.categorize('\n').should eq CharCategory::EndOfLine
-    Calamus::Unicode.categorize(' ').should eq CharCategory::Blank
-    Calamus::Unicode.categorize('x').should eq CharCategory::Word
-    Calamus::Unicode.categorize('+').should eq CharCategory::Punctuation
+    TextEditUtil::Unicode.word?('a').should be_true
+    TextEditUtil::Unicode.word?('_').should be_true
+    TextEditUtil::Unicode.word?('é').should be_true
+    TextEditUtil::Unicode.word?('-').should be_false
+    TextEditUtil::Unicode.word?('-', ['-']).should be_true
+    TextEditUtil::Unicode.word?('-', WordType::BigWord).should be_true
+    TextEditUtil::Unicode.blank?(' ').should be_true
+    TextEditUtil::Unicode.horizontal_blank?('\n').should be_false
+    TextEditUtil::Unicode.categorize('\n').should eq CharCategory::EndOfLine
+    TextEditUtil::Unicode.categorize(' ').should eq CharCategory::Blank
+    TextEditUtil::Unicode.categorize('x').should eq CharCategory::Word
+    TextEditUtil::Unicode.categorize('+').should eq CharCategory::Punctuation
   end
 
   it "splits grapheme clusters" do
     clusters = [] of {Int32, Int32, Int32}
-    Calamus::Unicode.each_cluster("a中e\u0301👍🏽\t\xFF".to_slice) { |o, s, w| clusters << {o, s, w} }
+    TextEditUtil::Unicode.each_cluster("a中e\u0301👍🏽\t\xFF".to_slice) { |o, s, w| clusters << {o, s, w} }
     clusters.should eq [{0, 1, 1}, {1, 3, 2}, {4, 3, 1}, {7, 8, 2}, {15, 1, 1}, {16, 1, 1}]
-    Calamus::Unicode.cluster_at("x👍🏽".to_slice, 3).should eq({1, 9})
+    TextEditUtil::Unicode.cluster_at("x👍🏽".to_slice, 3).should eq({1, 9})
   end
 
   it "changes case" do
-    Calamus::Unicode.to_lower('A').should eq 'a'
-    Calamus::Unicode.to_upper('é').should eq 'É'
-    Calamus::Unicode.lower?('a').should be_true
-    Calamus::Unicode.upper?('a').should be_false
+    TextEditUtil::Unicode.to_lower('A').should eq 'a'
+    TextEditUtil::Unicode.to_upper('é').should eq 'É'
+    TextEditUtil::Unicode.lower?('a').should be_true
+    TextEditUtil::Unicode.upper?('a').should be_false
   end
 end

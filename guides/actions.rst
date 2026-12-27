@@ -3,14 +3,14 @@ Actions
 =======
 
 An *action* is one Kakoune command, as a value. Actions live in
-``Calamus::Actions`` and run on a view:
+``TextEditUtil::Actions`` and run on a view:
 
 .. code-block:: crystal
 
-   view.run(Calamus::Actions::SelectWholeLines.new)
+   view.run(TextEditUtil::Actions::SelectWholeLines.new)
    view.run(
-     Calamus::Actions::MoveCursor.new(:down, 2, extend: true),
-     Calamus::Actions::Delete.new,
+     TextEditUtil::Actions::MoveCursor.new(:down, 2, extend: true),
+     TextEditUtil::Actions::Delete.new,
    )
 
 Each action is a ``record``: its fields are its arguments, with Kakoune's
@@ -44,14 +44,14 @@ were. Editing a read-only buffer raises ``ReadOnlyError``.
 Writing actions
 ===============
 
-An action is any struct inheriting ``Calamus::Action`` that implements
+An action is any struct inheriting ``TextEditUtil::Action`` that implements
 ``#call(view)``:
 
 .. code-block:: crystal
 
-   record Shout < Calamus::Action do
-     def call(view : Calamus::View) : Nil
-       view.run(Calamus::Actions::SelectWord.new(:next_start))
+   record Shout < TextEditUtil::Action do
+     def call(view : TextEditUtil::View) : Nil
+       view.run(TextEditUtil::Actions::SelectWord.new(:next_start))
        view.selections.upcase
      end
    end
@@ -68,8 +68,8 @@ them and hooks match them:
 
 .. code-block:: crystal
 
-   view.hooks.on(Calamus::ActionPost) do |event|
-     puts "ran #{event.action}" if event.action.is_a?(Calamus::Actions::Delete)
+   view.hooks.on(TextEditUtil::ActionPost) do |event|
+     puts "ran #{event.action}" if event.action.is_a?(TextEditUtil::Actions::Delete)
    end
 
 Reference
@@ -189,7 +189,7 @@ See `Registers, macros and jumps <registers_macros_jumps.rst>`_:
 Syntax
 ------
 
-With ``require "calamus/syntax"`` (see `Syntax <syntax.rst>`_):
+With ``require "texteditutil/syntax"`` (see `Syntax <syntax.rst>`_):
 ``SelectNode``, ``ExpandNode``, ``ShrinkNode``, ``SelectChildren``,
 ``SelectSibling``, ``SelectMatchingNode``, ``SelectTextObject``,
 ``GotoTextObject``, ``SelectReferences``, ``DeleteNode``, ``RaiseNode``,

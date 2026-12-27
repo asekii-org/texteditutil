@@ -11,10 +11,10 @@ Creating buffers
 
 .. code-block:: crystal
 
-   Calamus::Buffer.new("one\ntwo\n")              # from a string
-   Calamus::Buffer.new(["one\n", "two\n"])        # from lines
-   Calamus::Buffer.decode(bytes)                  # from file contents
-   Calamus::Buffer.read("notes.txt")              # from a file, bound to it
+   TextEditUtil::Buffer.new("one\ntwo\n")              # from a string
+   TextEditUtil::Buffer.new(["one\n", "two\n"])        # from lines
+   TextEditUtil::Buffer.decode(bytes)                  # from file contents
+   TextEditUtil::Buffer.read("notes.txt")              # from a file, bound to it
 
 All constructors take ``read_only:`` and ``undo_enabled:``. ``.new`` also
 takes the encoding to save with: ``eol_format:`` (``EolFormat::Lf`` or
@@ -44,9 +44,9 @@ with a newline in memory, even when its file does not:
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.decode("a\nb")
+   buffer = TextEditUtil::Buffer.decode("a\nb")
    buffer[1]          # => "b\n"
-   buffer.final_eol   # => Calamus::FinalEol::Missing
+   buffer.final_eol   # => TextEditUtil::FinalEol::Missing
    buffer.encode      # => "a\nb"
 
 ``Buffer#encode`` (and ``#encode(io)``) produce the file bytes again: line
@@ -68,10 +68,10 @@ lies:
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.new("one\ntwo\n")
-   buffer.insert(Calamus::Coord.new(1, 0), "1.5\n")
-   buffer.replace(Calamus::Coord.new(0, 0)...Calamus::Coord.new(0, 3), "ONE")
-   buffer.erase(Calamus::Coord.new(1, 0)...Calamus::Coord.new(2, 0))
+   buffer = TextEditUtil::Buffer.new("one\ntwo\n")
+   buffer.insert(TextEditUtil::Coord.new(1, 0), "1.5\n")
+   buffer.replace(TextEditUtil::Coord.new(0, 0)...TextEditUtil::Coord.new(0, 3), "ONE")
+   buffer.erase(TextEditUtil::Coord.new(1, 0)...TextEditUtil::Coord.new(2, 0))
    buffer.to_s # => "ONE\ntwo\n"
 
 ``Buffer#replace`` also takes several ranges and one string per range, and
@@ -92,8 +92,8 @@ committed group becomes a state of the undo tree:
 
 .. code-block:: crystal
 
-   buffer.insert(Calamus::Coord.new(0, 0), "x")
-   buffer.insert(Calamus::Coord.new(0, 1), "y")
+   buffer.insert(TextEditUtil::Coord.new(0, 0), "x")
+   buffer.insert(TextEditUtil::Coord.new(0, 1), "y")
    buffer.commit_undo_group   # both inserts undo together
    buffer.undo                # => true
    buffer.redo                # => true
@@ -121,9 +121,9 @@ changed since:
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.new("one\ntwo\n")
+   buffer = TextEditUtil::Buffer.new("one\ntwo\n")
    seen = buffer.timestamp
-   buffer.insert(Calamus::Coord.new(1, 0), "1.5\n")
+   buffer.insert(TextEditUtil::Coord.new(1, 0), "1.5\n")
 
    buffer.changes_since(seen)        # each Change: #type, #begin, #end
    buffer.line_modifications(seen)   # runs of changed lines
@@ -139,9 +139,9 @@ selections follow edits:
 
 .. code-block:: crystal
 
-   ranges = [Calamus::Coord.new(1, 0)..Calamus::Coord.new(1, 2)]
+   ranges = [TextEditUtil::Coord.new(1, 0)..TextEditUtil::Coord.new(1, 2)]
    seen = buffer.timestamp
-   buffer.insert(Calamus::Coord.new(0, 0), "zero\n")
+   buffer.insert(TextEditUtil::Coord.new(0, 0), "zero\n")
    buffer.update_ranges(ranges, seen)
    ranges # => [{2, 0}..{2, 2}]
 
@@ -150,7 +150,7 @@ buffer's modifications by itself, such as the lines a cache is valid for:
 
 .. code-block:: crystal
 
-   set = Calamus::LineRangeSet.new(buffer)
+   set = TextEditUtil::LineRangeSet.new(buffer)
    set.add_range(0...5) { }
    set.add_range(3...8) { |added| added } # yields 5...8
    set.to_a                               # => [0...8]
@@ -166,7 +166,7 @@ Files
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.read("notes.txt")
+   buffer = TextEditUtil::Buffer.read("notes.txt")
    buffer.save                                  # to its own file
    buffer.save("copy.txt")                      # elsewhere; refuses to overwrite
    buffer.save("copy.txt", force: true)         # overwrite

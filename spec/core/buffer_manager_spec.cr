@@ -2,7 +2,7 @@ require "../spec_helper"
 require "file_utils"
 
 private def with_directory(&)
-  directory = File.tempname("calamus-spec")
+  directory = File.tempname("texteditutil-spec")
   Dir.mkdir(directory)
   begin
     yield File.realpath(directory)

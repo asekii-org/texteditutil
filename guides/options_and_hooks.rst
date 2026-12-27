@@ -11,18 +11,18 @@ Options
 
 .. code-block:: crystal
 
-   editor = Calamus::Editor.new
+   editor = TextEditUtil::Editor.new
    buffer = editor.buffers.create("s", "a\tb\n")
    view = editor.open_view(buffer)
 
-   editor[Calamus::Options::INDENTWIDTH] = 2
-   buffer[Calamus::Options::INDENTWIDTH] = 0 # indent with tabs here
-   view[Calamus::Options::INDENTWIDTH]       # => 0
-   buffer.local?(Calamus::Options::INDENTWIDTH) # => true
-   view.local?(Calamus::Options::INDENTWIDTH)   # => false
+   editor[TextEditUtil::Options::INDENTWIDTH] = 2
+   buffer[TextEditUtil::Options::INDENTWIDTH] = 0 # indent with tabs here
+   view[TextEditUtil::Options::INDENTWIDTH]       # => 0
+   buffer.local?(TextEditUtil::Options::INDENTWIDTH) # => true
+   view.local?(TextEditUtil::Options::INDENTWIDTH)   # => false
 
-   buffer.unset(Calamus::Options::INDENTWIDTH)
-   view[Calamus::Options::INDENTWIDTH] # => 2
+   buffer.unset(TextEditUtil::Options::INDENTWIDTH)
+   view[TextEditUtil::Options::INDENTWIDTH] # => 2
 
 ``scope[option]`` reads the value set nearest to the scope, or the option's
 default. ``scope[option] = value`` sets it in the scope, ``unset`` removes
@@ -31,7 +31,7 @@ it, and ``local?`` tells whether the scope sets it. List options take any
 
 .. code-block:: crystal
 
-   editor[Calamus::Options::COMPLETERS] = {Calamus::Completers::Lines.new}
+   editor[TextEditUtil::Options::COMPLETERS] = {TextEditUtil::Completers::Lines.new}
 
 Scopes store values as given: do not mutate a value after setting it.
 
@@ -88,14 +88,14 @@ Built-in options
    The pattern of the hook groups that do not run, or ``nil`` to run all.
 
 ``FILETYPE`` = ``nil``
-   The language ``Buffer#syntax`` parses the buffer as (``calamus/syntax``
+   The language ``Buffer#syntax`` parses the buffer as (``texteditutil/syntax``
    only).
 
 ``PARSE_TIMEOUT`` = ``500.milliseconds``
    How long ``Buffer#syntax`` may parse before keeping the previous trees
-   (``calamus/syntax`` only).
+   (``texteditutil/syntax`` only).
 
-All live in ``Calamus::Options``.
+All live in ``TextEditUtil::Options``.
 
 Custom options
 --------------
@@ -104,7 +104,7 @@ Declare an option once, as a constant, with its name and default:
 
 .. code-block:: crystal
 
-   WRAP_WIDTH = Calamus::Option(Int32).new("wrap_width", 80)
+   WRAP_WIDTH = TextEditUtil::Option(Int32).new("wrap_width", 80)
 
    editor[WRAP_WIDTH] = 72
    view[WRAP_WIDTH] # => 72
@@ -118,7 +118,7 @@ then view.
 
 .. code-block:: crystal
 
-   record Saved, buffer : Calamus::Buffer
+   record Saved, buffer : TextEditUtil::Buffer
 
    editor.hooks.on(Saved, group: "lint") { |event| lint(event.buffer) }
    buffer.hooks.run(Saved.new(buffer))
@@ -143,7 +143,7 @@ and those below it off, except *always* handlers:
 
 .. code-block:: crystal
 
-   buffer.without_hooks { buffer.insert(Calamus::Coord.new(0, 0), "x") }
+   buffer.without_hooks { buffer.insert(TextEditUtil::Coord.new(0, 0), "x") }
 
 A handler never runs for an event equal to one it is already handling, so
 a handler that causes its own event does not recurse.
@@ -181,9 +181,9 @@ Event                       Scope     Fired
 ``InsertCompletionHide``    view      after completions were dropped, with the
                                       *ranges* a selected candidate replaced
 ``SyntaxUpdate``            buffer    after parsing: the syntax of *lines* may have
-                                      changed (``calamus/syntax``)
+                                      changed (``texteditutil/syntax``)
 ``LanguageChange``          buffer    after ``Options::FILETYPE`` named another
-                                      language (``calamus/syntax``)
+                                      language (``texteditutil/syntax``)
 ==========================  ========  ==================================================
 
 Every event carries the scope it concerns (``#buffer`` or ``#view``), so
@@ -191,8 +191,8 @@ one editor-level handler serves all buffers:
 
 .. code-block:: crystal
 
-   editor.hooks.on(Calamus::BufferCreate) do |event|
-     event.buffer[Calamus::Options::INDENTWIDTH] = 2 if event.buffer.name.try &.ends_with?(".cr")
+   editor.hooks.on(TextEditUtil::BufferCreate) do |event|
+     event.buffer[TextEditUtil::Options::INDENTWIDTH] = 2 if event.buffer.name.try &.ends_with?(".cr")
    end
 
-   editor.hooks.on(Calamus::ActionPost) { |event| log(event.action) }
+   editor.hooks.on(TextEditUtil::ActionPost) { |event| log(event.action) }

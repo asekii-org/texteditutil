@@ -1,6 +1,6 @@
 require "../spec_helper"
 require "file_utils"
-require "../../src/calamus/syntax"
+require "../../src/texteditutil/syntax"
 require "treesitter/fixture"
 
 private JSON = TreeSitter::Fixture.language("json")
@@ -8,7 +8,7 @@ private JSON = TreeSitter::Fixture.language("json")
 # Writes *files* (`"<language>/<kind>.scm" => text`) below a new temporary
 # directory and yields its path.
 private def with_queries(files : Hash(String, String), &)
-  root = File.tempname("calamus-queries")
+  root = File.tempname("texteditutil-queries")
   files.each do |path, text|
     full = File.join(root, path)
     Dir.mkdir_p(File.dirname(full))
@@ -23,14 +23,14 @@ private def json_language(directories : Array(QueryDirectory)) : SyntaxLanguage
   SyntaxLanguage.new("json", JSON, directories)
 end
 
-describe Calamus::QueryKind do
+describe TextEditUtil::QueryKind do
   it "names query files" do
     QueryKind::Highlights.file_name.should eq("highlights.scm")
     QueryKind::Textobjects.file_name.should eq("textobjects.scm")
   end
 end
 
-describe Calamus::SyntaxLanguage do
+describe TextEditUtil::SyntaxLanguage do
   it "returns nil without a query file" do
     with_queries({} of String => String) do |root|
       json_language([QueryDirectory.new(root)]).query(:highlights).should be_nil
@@ -97,7 +97,7 @@ describe Calamus::SyntaxLanguage do
   end
 end
 
-describe Calamus::LanguageQuery do
+describe TextEditUtil::LanguageQuery do
   it "translates Helix and old nvim highlight names" do
     with_queries({"json/highlights.scm" => <<-SCM}) do |root|
       (number) @constant.numeric.integer

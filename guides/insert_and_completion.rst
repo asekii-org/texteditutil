@@ -9,16 +9,16 @@ move the cursors.
 
 .. code-block:: crystal
 
-   editor = Calamus::Editor.new
+   editor = TextEditUtil::Editor.new
    view = editor.open_view(editor.buffers.create("s", "foobar foobaz\n"))
 
    view.run(
-     Calamus::Actions::Goto.new(:line_end),
-     Calamus::Actions::EnterInsert.new(:append),
-     Calamus::Actions::Type.new(" fo"),
+     TextEditUtil::Actions::Goto.new(:line_end),
+     TextEditUtil::Actions::EnterInsert.new(:append),
+     TextEditUtil::Actions::Type.new(" fo"),
    )
-   view.insert_mode # => Calamus::InsertMode::Append
-   view.run(Calamus::Actions::ExitInsert.new)
+   view.insert_mode # => TextEditUtil::InsertMode::Append
+   view.run(TextEditUtil::Actions::ExitInsert.new)
    view.insert_mode # => nil
 
 Entering insert mode
@@ -92,7 +92,7 @@ Event                       Fired
 
 .. code-block:: crystal
 
-   view.hooks.on(Calamus::InsertChar) { |event| print event.char }
+   view.hooks.on(TextEditUtil::InsertChar) { |event| print event.char }
 
 Completion
 ==========
@@ -104,14 +104,14 @@ Kakoune does after a short delay.
 .. code-block:: crystal
 
    view.run(
-     Calamus::Actions::Goto.new(:line_end),
-     Calamus::Actions::EnterInsert.new(:append),
-     Calamus::Actions::Type.new(" fo"),
-     Calamus::Actions::UpdateCompletion.new,
+     TextEditUtil::Actions::Goto.new(:line_end),
+     TextEditUtil::Actions::EnterInsert.new(:append),
+     TextEditUtil::Actions::Type.new(" fo"),
+     TextEditUtil::Actions::UpdateCompletion.new,
    )
    view.completion.try &.candidates.map(&.text) # => ["foobar", "foobaz"]
 
-   view.run(Calamus::Actions::SelectCandidate.new)
+   view.run(TextEditUtil::Actions::SelectCandidate.new)
    view.buffer.to_s # => "foobar foobaz foobar\n"
 
 ``View#completion`` is the ``Completion`` in progress, or ``nil``: its
@@ -164,7 +164,7 @@ candidates wins.
 
 ``Completers::Locals.new``
    Symbols in scope at the cursor, from the grammar's locals query (needs
-   ``require "calamus/syntax"``).
+   ``require "texteditutil/syntax"``).
 
 The default is ``[Completers::Filenames.new, Completers::Words.new(all_buffers: true)]``.
 ``Options::EXTRA_WORD_CHARS`` adds characters to words;
@@ -172,29 +172,29 @@ The default is ``[Completers::Filenames.new, Completers::Words.new(all_buffers: 
 
 .. code-block:: crystal
 
-   buffer[Calamus::Options::COMPLETERS] = [
-     Calamus::Completers::Words.new, Calamus::Completers::Lines.new,
-   ] of Calamus::Completer
+   buffer[TextEditUtil::Options::COMPLETERS] = [
+     TextEditUtil::Completers::Words.new, TextEditUtil::Completers::Lines.new,
+   ] of TextEditUtil::Completer
 
 Writing a completer
 -------------------
 
-A completer is a struct inheriting ``Calamus::Completer`` that implements
+A completer is a struct inheriting ``TextEditUtil::Completer`` that implements
 ``#complete(view)``, returning a ``Completion`` or ``nil``:
 
 .. code-block:: crystal
 
-   record Emoji < Calamus::Completer do
-     def complete(view : Calamus::View) : Calamus::Completion?
+   record Emoji < TextEditUtil::Completer do
+     def complete(view : TextEditUtil::View) : TextEditUtil::Completion?
        cursor = view.selections.main.cursor
        return unless cursor.column > 0 &&
                      view.buffer[cursor.line].byte_at(cursor.column.to_i - 1) == ':'.ord
-       candidate = Calamus::Completion::Candidate.new("🙂", "smile")
-       Calamus::Completion.new([candidate], view.buffer.char_prev(cursor)...cursor)
+       candidate = TextEditUtil::Completion::Candidate.new("🙂", "smile")
+       TextEditUtil::Completion.new([candidate], view.buffer.char_prev(cursor)...cursor)
      end
    end
 
-   editor[Calamus::Options::COMPLETERS] = [Emoji.new, Calamus::Completers::Words.new] of Calamus::Completer
+   editor[TextEditUtil::Options::COMPLETERS] = [Emoji.new, TextEditUtil::Completers::Words.new] of TextEditUtil::Completer
 
 The range must end at the main cursor. Completers are values compared by
 their fields.

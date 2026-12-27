@@ -26,7 +26,7 @@ end
 # Yields a new directory holding the files *names*, a name ending with `/`
 # making a directory, and removes it afterwards.
 private def with_files(*names : String, &)
-  dir = File.join(Dir.tempdir, "calamus-completion-#{Random.new.hex(8)}")
+  dir = File.join(Dir.tempdir, "texteditutil-completion-#{Random.new.hex(8)}")
   Dir.mkdir_p(dir)
   names.each do |name|
     path = File.join(dir, name)

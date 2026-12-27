@@ -2,9 +2,9 @@
 Syntax
 ======
 
-``require "calamus/syntax"`` adds tree-sitter parsing to buffers:
+``require "texteditutil/syntax"`` adds tree-sitter parsing to buffers:
 highlights, folds, indentation, text objects, local definitions and
-references, and actions on syntax nodes. ``require "calamus"`` alone does
+references, and actions on syntax nodes. ``require "texteditutil"`` alone does
 not link tree-sitter.
 
 Setup
@@ -22,7 +22,7 @@ from the treesitter release (Linux x64 and arm64) and returns their
 
 .. code-block:: crystal
 
-   Calamus::SyntaxLanguage.install("python", "json")
+   TextEditUtil::SyntaxLanguage.install("python", "json")
 
 The treesitter shard's script builds a grammar from source together with
 its queries:
@@ -83,10 +83,10 @@ queries:
 
 .. code-block:: crystal
 
-   Calamus::SyntaxLanguage.directories.unshift(
-     Calamus::QueryDirectory.new("/path/to/queries"), # Nvim convention
+   TextEditUtil::SyntaxLanguage.directories.unshift(
+     TextEditUtil::QueryDirectory.new("/path/to/queries"), # Nvim convention
    )
-   Calamus::SyntaxLanguage.directories << Calamus::QueryDirectory.new("/path/to/helix", :helix)
+   TextEditUtil::SyntaxLanguage.directories << TextEditUtil::QueryDirectory.new("/path/to/helix", :helix)
 
 Changes reach languages loaded afterwards; call
 ``SyntaxLanguage.unregister(name)`` to make the next lookup reload one.
@@ -100,12 +100,12 @@ line when the buffer sets none):
 
 .. code-block:: crystal
 
-   require "calamus"
-   require "calamus/syntax"
+   require "texteditutil"
+   require "texteditutil/syntax"
 
-   editor = Calamus::Editor.new
+   editor = TextEditUtil::Editor.new
    buffer = editor.buffers.create("m.py", "def add(a, b):\n  total = a + b\n  total\n")
-   buffer[Calamus::Options::FILETYPE] = "python"
+   buffer[TextEditUtil::Options::FILETYPE] = "python"
 
    if syntax = buffer.syntax
      syntax.language.name # => "python"
@@ -135,7 +135,7 @@ Two events report changes:
 
 .. code-block:: crystal
 
-   editor.hooks.on(Calamus::SyntaxUpdate) { |event| redraw(event.buffer, event.lines) }
+   editor.hooks.on(TextEditUtil::SyntaxUpdate) { |event| redraw(event.buffer, event.lines) }
 
 Querying the syntax
 ===================
@@ -194,7 +194,7 @@ which are empty until set:
 
 .. code-block:: crystal
 
-   Calamus::SyntaxLanguage.configurations =
+   TextEditUtil::SyntaxLanguage.configurations =
      TreeSitter::LanguageConfiguration.load("tree-sitter-javascript")
 
 Registering a language
@@ -205,9 +205,9 @@ A grammar that is not installed under its name can be registered:
 .. code-block:: crystal
 
    grammar = TreeSitter::Language.load("python")
-   Calamus::SyntaxLanguage.register(Calamus::SyntaxLanguage.new("py3", grammar))
+   TextEditUtil::SyntaxLanguage.register(TextEditUtil::SyntaxLanguage.new("py3", grammar))
 
-   buffer[Calamus::Options::FILETYPE] = "py3"
+   buffer[TextEditUtil::Options::FILETYPE] = "py3"
 
 Queries are looked up under the registered name (``<directory>/py3/``), not
 the grammar's. ``SyntaxLanguage.new(name, grammar, directories)`` takes its
@@ -219,7 +219,7 @@ running your own captures with ``each_capture`` and ``each_match``.
 Node actions
 ============
 
-These actions need ``require "calamus/syntax"`` and raise ``ActionError``
+These actions need ``require "texteditutil/syntax"`` and raise ``ActionError``
 (``no syntax tree for this buffer``) when ``Buffer#syntax`` is ``nil``. All
 take *named* (``true`` by default) to skip anonymous nodes such as
 punctuation.
@@ -266,16 +266,16 @@ punctuation.
 .. code-block:: crystal
 
    view = editor.open_view(buffer)
-   view.selections = Calamus::SelectionList.parse(buffer, "2.11,2.11") # on "a"
-   view.run(Calamus::Actions::SelectNode.new)
-   view.run(Calamus::Actions::ExpandNode.new)
+   view.selections = TextEditUtil::SelectionList.parse(buffer, "2.11,2.11") # on "a"
+   view.run(TextEditUtil::Actions::SelectNode.new)
+   view.run(TextEditUtil::Actions::ExpandNode.new)
    view.selections.describe # => "2.11,2.15", the "a + b" expression
 
-   view.selections = Calamus::SelectionList.parse(buffer, "2.3,2.3") # on "total"
-   view.run(Calamus::Actions::SelectReferences.new)
+   view.selections = TextEditUtil::SelectionList.parse(buffer, "2.3,2.3") # on "total"
+   view.run(TextEditUtil::Actions::SelectReferences.new)
    view.selections.describe # => "2.3,2.7 3.3,3.7"
 
-   view.run(Calamus::Actions::SelectTextObject.new("function"))
+   view.run(TextEditUtil::Actions::SelectTextObject.new("function"))
    view.selections.describe # => "1.1,3.7"
 
 Local completion
@@ -287,9 +287,9 @@ definition kind as candidate info. It needs a locals query:
 
 .. code-block:: crystal
 
-   buffer[Calamus::Options::COMPLETERS] = {
-     Calamus::Completers::Locals.new,
-     Calamus::Completers::Words.new,
+   buffer[TextEditUtil::Options::COMPLETERS] = {
+     TextEditUtil::Completers::Locals.new,
+     TextEditUtil::Completers::Words.new,
    }
 
 Diagnostics, outline and selection ranges
