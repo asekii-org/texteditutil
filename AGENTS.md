@@ -2,7 +2,7 @@
 
 Crystal shard: a headless Kakoune-style text editing backend (buffers,
 multiple selections, actions, registers, macros, regex, completion, optional
-tree-sitter syntax). No UI, key bindings or command line. Human docs:
+tree-sitter syntax). No UI, terminal input or command line. Human docs:
 `README.md`, `guides/*.rst`; API docs: `crystal docs`.
 
 ## Install
@@ -20,6 +20,10 @@ dependencies:
 
 ```crystal
 require "texteditutil"         # everything except tree-sitter
+require "texteditutil/layout"  # Layout: wrapped rows and cells of a buffer; prepare
+                          # (width, wrap, tabstop) before reading and after edits
+require "texteditutil/keys"    # Keys: Kakoune keys as data; moves/selects/searches(C)
+                          # -> Array(Entry(C)), C = the host's own effects
 require "texteditutil/syntax"  # Buffer#syntax, Options::FILETYPE/PARSE_TIMEOUT,
                           # node actions, IndentByTree, Completers::Locals,
                           # diagnostics, symbols, Editor#syntax_index,

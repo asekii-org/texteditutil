@@ -5,7 +5,9 @@ TextEditUtil guides
 TextEditUtil is a headless text editing backend for Crystal, ported from
 Kakoune. It holds the text, the selections and the history of an editor and
 performs Kakoune's normal and insert mode operations on them; drawing,
-key bindings and the command line are left to the application.
+reading the terminal and the command line are left to the application.
+``texteditutil/layout`` wraps lines to screen rows, and
+``texteditutil/keys`` holds Kakoune's keys as data.
 
 The guides build on each other. Read *Getting started* first; the others
 can be read in any order.

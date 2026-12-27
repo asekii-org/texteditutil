@@ -7,7 +7,9 @@ on them: a line-based buffer with an undo tree, diff-based reload and change
 tracking, multiple selections, text object selectors, a regex engine that
 runs forward and backward, registers, macros, completion, and an optional
 tree-sitter layer for highlighting, folding, indentation and node motions.
-Drawing, key bindings and the command line are left to the application.
+Drawing, reading the terminal and the command line are left to the
+application; `texteditutil/layout` (line wrapping and screen columns) and
+`texteditutil/keys` (Kakoune's keys as data) help it with both.
 
 The [guides](guides/index.rst) cover each part in depth.
 
