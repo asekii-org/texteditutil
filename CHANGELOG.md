@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- let layouts leave out lines, as for closed folds
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

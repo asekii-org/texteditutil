@@ -319,6 +319,18 @@ describe "Syntax#folds" do
     buffer = json_buffer("{\n  \"a\": [\n    1\n  ],\n  \"b\": [2]\n}\n")
     buffer.syntax.not_nil!.folds.should eq([LineCount.new(0)...LineCount.new(6), LineCount.new(1)...LineCount.new(4)])
   end
+
+  it "leaves out the lists of statements without a folds query" do
+    grammar = SyntaxLanguage["crystal"]? || pending!("no Crystal grammar")
+    buffer = Buffer.new("class A\n  B = 1\n\n  def c\n    d do\n      e\n    end\n    f\n  end\nend\n")
+    # A name without query files.
+    SyntaxLanguage.register(SyntaxLanguage.new("spec-crystal", grammar.grammar))
+    buffer[Options::FILETYPE] = "spec-crystal"
+    folds = buffer.syntax.not_nil!.folds.map { |fold| {fold.begin.to_i, fold.end.to_i} }
+    folds.should eq([{0, 10}, {3, 9}, {4, 7}])
+  ensure
+    SyntaxLanguage.unregister("spec-crystal")
+  end
 end
 
 private NODES_TEXT = %({"a": [1, 2], "b": null}\n)

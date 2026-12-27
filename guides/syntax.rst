@@ -56,7 +56,7 @@ Locals         ``#definition``, ``#references``, ``SelectReferences``,
                ``Completers::Locals``
 Textobjects    ``#text_objects``, ``SelectTextObject``, ``GotoTextObject``
 Indents        ``#indent``, ``IndentByTree``
-Folds          ``#folds`` (multi-line named nodes without one)
+Folds          ``#folds`` (without one: multi-line named nodes)
 Tags           ``#symbols``, ``SyntaxIndex``, ``GotoDefinition``, ``Rename``
 Diagnostics    ``#diagnostics``
 =============  ===========================================================
@@ -149,7 +149,9 @@ folds, text objects, locals and indents queries installed.
    ``Highlight#name`` the capture name.
 
 ``folds : Array(Range(LineCount, LineCount))``
-   The foldable line ranges, outer first: ``[0...3, 4...6]``.
+   The foldable line ranges, outer first: ``[0...3, 4...6]``. Without a folds
+   query, multi-line named nodes fold, except those that only list others, such
+   as the statements in a body.
 
 ``indent(line, width: 4, tabstop: 8) : Int32?``
    The indentation column the indents query gives *line*, or ``nil`` to
