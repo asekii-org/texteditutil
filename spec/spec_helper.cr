@@ -1,7 +1,7 @@
 require "spec"
-require "../src/calamus"
+require "../src/texteditutil"
 
-include Calamus
+include TextEditUtil
 
 KAKOUNE_LINES = ["allo ?\n", "mais que fais la police\n", " hein ?\n", " youpi\n"]
 

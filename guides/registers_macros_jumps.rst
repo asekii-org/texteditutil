@@ -11,18 +11,18 @@ one, searches keep their patterns in one.
 
 .. code-block:: crystal
 
-   editor = Calamus::Editor.new
+   editor = TextEditUtil::Editor.new
    buffer = editor.buffers.create("s", "alpha beta\ngamma\n")
    view = editor.open_view(buffer)
 
    view.run(
-     Calamus::Actions::SelectWord.new(:next_start),
-     Calamus::Actions::Yank.new('a'),
+     TextEditUtil::Actions::SelectWord.new(:next_start),
+     TextEditUtil::Actions::Yank.new('a'),
    )
    view.register('a') # => ["alpha "]
    view.run(
-     Calamus::Actions::Goto.new(:line_end),
-     Calamus::Actions::Paste.new(:append, 'a'),
+     TextEditUtil::Actions::Goto.new(:line_end),
+     TextEditUtil::Actions::Paste.new(:append, 'a'),
    )
    buffer.to_s # => "alpha betaalpha \ngamma\n"
 
@@ -106,17 +106,17 @@ A macro is the list of actions run in a view while recording, stored in
    buffer = editor.buffers.create("list", "a\nb\nc\n")
    view = editor.open_view(buffer)
 
-   view.run(Calamus::Actions::ToggleMacroRecording.new('q'))
+   view.run(TextEditUtil::Actions::ToggleMacroRecording.new('q'))
    view.recording # => 'q'
    view.run(
-     Calamus::Actions::EnterInsert.new(:insert),
-     Calamus::Actions::Type.new("- "),
-     Calamus::Actions::ExitInsert.new,
-     Calamus::Actions::MoveCursor.new(:down),
+     TextEditUtil::Actions::EnterInsert.new(:insert),
+     TextEditUtil::Actions::Type.new("- "),
+     TextEditUtil::Actions::ExitInsert.new,
+     TextEditUtil::Actions::MoveCursor.new(:down),
    )
-   view.run(Calamus::Actions::ToggleMacroRecording.new('q'))
+   view.run(TextEditUtil::Actions::ToggleMacroRecording.new('q'))
 
-   view.run(Calamus::Actions::ReplayMacro.new('q', count: 2))
+   view.run(TextEditUtil::Actions::ReplayMacro.new('q', count: 2))
    buffer.to_s # => "- a\n- b\n- c\n"
 
 Recording stores the actions themselves, so a recorded ``Search`` replays
@@ -138,10 +138,10 @@ that move far push the selections before they run: ``Goto``,
 
 .. code-block:: crystal
 
-   view.run(Calamus::Actions::Goto.new(:buffer_begin))
-   view.run(Calamus::Actions::Goto.new(:buffer_end))
-   view.run(Calamus::Actions::JumpBackward.new) # back at the start
-   view.run(Calamus::Actions::JumpForward.new)  # at the end again
+   view.run(TextEditUtil::Actions::Goto.new(:buffer_begin))
+   view.run(TextEditUtil::Actions::Goto.new(:buffer_end))
+   view.run(TextEditUtil::Actions::JumpBackward.new) # back at the start
+   view.run(TextEditUtil::Actions::JumpForward.new)  # at the end again
 
 =================================  ===========  ==========================================
 Action                             Kakoune      Does
@@ -165,10 +165,10 @@ both may combine with the current selections by a ``CombineMode``:
 .. code-block:: crystal
 
    view.run(
-     Calamus::Actions::Goto.new(:buffer_begin),
-     Calamus::Actions::SaveSelections.new,
-     Calamus::Actions::GotoLine.new(1),
-     Calamus::Actions::RestoreSelections.new(combine: :append),
+     TextEditUtil::Actions::Goto.new(:buffer_begin),
+     TextEditUtil::Actions::SaveSelections.new,
+     TextEditUtil::Actions::GotoLine.new(1),
+     TextEditUtil::Actions::RestoreSelections.new(combine: :append),
    )
 
 ``CombineMode``

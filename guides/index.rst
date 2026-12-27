@@ -1,8 +1,8 @@
-==============
-Calamus guides
-==============
+===================
+TextEditUtil guides
+===================
 
-Calamus is a headless text editing backend for Crystal, ported from
+TextEditUtil is a headless text editing backend for Crystal, ported from
 Kakoune. It holds the text, the selections and the history of an editor and
 performs Kakoune's normal and insert mode operations on them; drawing,
 key bindings and the command line are left to the application.

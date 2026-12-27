@@ -2,7 +2,7 @@
 Selections
 ==========
 
-Calamus edits text the way Kakoune does: through a list of selections.
+TextEditUtil edits text the way Kakoune does: through a list of selections.
 Every selection is edited at once, and selections follow the edits made
 around them.
 
@@ -16,7 +16,7 @@ exclusive range ``Buffer`` edits take.
 
 .. code-block:: crystal
 
-   sel = Calamus::Selection.new(Calamus::Coord.new(0, 4), Calamus::Coord.new(0, 0))
+   sel = TextEditUtil::Selection.new(TextEditUtil::Coord.new(0, 4), TextEditUtil::Coord.new(0, 0))
    sel.min       # => {0, 0}
    sel.max       # => {0, 4}
 
@@ -33,8 +33,8 @@ list a view edits.
 
 .. code-block:: crystal
 
-   list = Calamus::SelectionList.new(buffer, Calamus::Selection.new(Calamus::Coord.new(0, 0)))
-   list = Calamus::SelectionList.new(buffer, [sel_a, sel_b], main_index: 0)
+   list = TextEditUtil::SelectionList.new(buffer, TextEditUtil::Selection.new(TextEditUtil::Coord.new(0, 0)))
+   list = TextEditUtil::SelectionList.new(buffer, [sel_a, sel_b], main_index: 0)
 
    list.main          # the main selection
    list.main_index    # its index
@@ -52,8 +52,8 @@ counted from 1, separated by spaces, **main selection first**:
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.new("zero\none\n")
-   list = Calamus::SelectionList.parse(buffer, "1.1,1.4 2.1,2.3")
+   buffer = TextEditUtil::Buffer.new("zero\none\n")
+   list = TextEditUtil::SelectionList.parse(buffer, "1.1,1.4 2.1,2.3")
    list.contents  # => ["zero", "one"]
    list.describe  # => "1.1,1.4 2.1,2.3"
 
@@ -80,8 +80,8 @@ used without a view:
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.new("foo bar\n")
-   list = Calamus::SelectionList.parse(buffer, "1.1,1.3 1.5,1.7")
+   buffer = TextEditUtil::Buffer.new("foo bar\n")
+   list = TextEditUtil::SelectionList.parse(buffer, "1.1,1.3 1.5,1.7")
 
    list.replace("x")        # each selection now covers "x"
    buffer.to_s              # => "x x\n"
@@ -121,11 +121,11 @@ returns the new selection:
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.new("a\nb\n")
-   list = Calamus::SelectionList.parse(buffer, "1.1,1.1 2.1,2.1")
+   buffer = TextEditUtil::Buffer.new("a\nb\n")
+   list = TextEditUtil::SelectionList.parse(buffer, "1.1,1.1 2.1,2.1")
    list.edit_each do |sel, index|
      range = buffer.insert(sel.min, "#{index}:")
-     Calamus::Selection.new(range.begin, buffer.char_prev(range.end))
+     TextEditUtil::Selection.new(range.begin, buffer.char_prev(range.end))
    end
    buffer.to_s   # => "0:a\n1:b\n"
    list.contents # => ["0:", "1:"]
@@ -142,11 +142,11 @@ new selection, or ``nil`` when there is none:
 
 .. code-block:: crystal
 
-   Calamus::Selectors.to_next_word(buffer, sel)                # w
-   Calamus::Selectors.to_char(buffer, sel, ')')                # f)
-   Calamus::Selectors.word(buffer, sel, inner: true)           # <a-i>w
-   Calamus::Selectors.argument(buffer, sel, side: :end)        # ]a
-   Calamus::Selectors.matching(buffer, sel)                    # m
+   TextEditUtil::Selectors.to_next_word(buffer, sel)                # w
+   TextEditUtil::Selectors.to_char(buffer, sel, ')')                # f)
+   TextEditUtil::Selectors.word(buffer, sel, inner: true)           # <a-i>w
+   TextEditUtil::Selectors.argument(buffer, sel, side: :end)        # ]a
+   TextEditUtil::Selectors.matching(buffer, sel)                    # m
 
 * motions: ``to_next_word``, ``to_next_word_end``, ``to_previous_word``,
   ``to_char``, ``to_line_begin``, ``to_line_end``, ``to_first_non_blank``,
@@ -165,13 +165,13 @@ to the result) or ``Append`` (add the result of the main selection):
 
 .. code-block:: crystal
 
-   list.reselect { |sel| Calamus::Selectors.to_next_word(list.buffer, sel) }
-   list.reselect(:extend) { |sel| Calamus::Selectors.to_char(list.buffer, sel, ')') }
+   list.reselect { |sel| TextEditUtil::Selectors.to_next_word(list.buffer, sel) }
+   list.reselect(:extend) { |sel| TextEditUtil::Selectors.to_char(list.buffer, sel, ')') }
 
 The block returns ``nil`` to drop a selection. When every selection is
 dropped it raises ``NoSelectionsError`` and leaves the list as it was.
 
-With ``require "calamus/syntax"``, ``Selectors`` also selects syntax nodes
+With ``require "texteditutil/syntax"``, ``Selectors`` also selects syntax nodes
 and tree-sitter text objects (see `Syntax <syntax.rst>`_).
 
 Selection history

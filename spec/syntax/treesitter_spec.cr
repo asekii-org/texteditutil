@@ -1,5 +1,5 @@
 require "../spec_helper"
-require "../../src/calamus/treesitter"
+require "../../src/texteditutil/treesitter"
 require "treesitter/fixture"
 
 private JSON = TreeSitter::Fixture.language("json")
@@ -10,7 +10,7 @@ private def json_tree(text : String) : {Buffer, SyntaxParser, SyntaxTree}
   {buffer, parser, parser.parse(buffer).not_nil!}
 end
 
-describe Calamus::Coord do
+describe TextEditUtil::Coord do
   it "converts to and from tree-sitter points" do
     coord = Coord.new(3, 7)
     coord.to_point.should eq(TreeSitter::Point.new(3, 7))
@@ -18,7 +18,7 @@ describe Calamus::Coord do
   end
 end
 
-describe Calamus::SyntaxNode do
+describe TextEditUtil::SyntaxNode do
   it "positions nodes by coordinates" do
     _, _, tree = json_tree(%({"a": [1, 2],\n "b": null}\n))
     root = tree.root
@@ -77,7 +77,7 @@ describe Calamus::SyntaxNode do
   end
 end
 
-describe Calamus::SyntaxParser do
+describe TextEditUtil::SyntaxParser do
   it "parses every line without an old tree" do
     _, _, tree = json_tree(%([1,\n2]\n))
     tree.changed_lines.should eq([LineCount.new(0)...LineCount.new(2)])
@@ -134,7 +134,7 @@ describe Calamus::SyntaxParser do
   end
 end
 
-describe Calamus::SyntaxQuery do
+describe TextEditUtil::SyntaxQuery do
   it "yields captures and matches with their nodes" do
     _, _, tree = json_tree(%({"a": 1,\n "b": [2]}\n))
     query = SyntaxQuery.new(JSON, %q[(pair key: (string) @key value: (_) @value) (number) @number])

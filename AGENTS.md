@@ -1,4 +1,4 @@
-# calamus — agent notes
+# texteditutil — agent notes
 
 Crystal shard: a headless Kakoune-style text editing backend (buffers,
 multiple selections, actions, registers, macros, regex, completion, optional
@@ -9,8 +9,8 @@ tree-sitter syntax). No UI, key bindings or command line. Human docs:
 
 ```yaml
 dependencies:
-  calamus:
-    github: asekii-org/calamus
+  texteditutil:
+    github: asekii-org/texteditutil
 ```
 
 `shards install`. Crystal >= 1.22.3. Depends on `unicodeutil` and
@@ -19,8 +19,8 @@ dependencies:
 ## Require
 
 ```crystal
-require "calamus"         # everything except tree-sitter
-require "calamus/syntax"  # Buffer#syntax, Options::FILETYPE/PARSE_TIMEOUT,
+require "texteditutil"         # everything except tree-sitter
+require "texteditutil/syntax"  # Buffer#syntax, Options::FILETYPE/PARSE_TIMEOUT,
                           # node actions, IndentByTree, Completers::Locals,
                           # diagnostics, symbols, Editor#syntax_index,
                           # GotoDefinition, Rename, SyntaxLanguage.install
@@ -33,25 +33,25 @@ Grammars: `lib/treesitter/tools/grammars.sh install <lang>...` builds
 `${XDG_DATA_HOME:-~/.local/share}/tree-sitter/queries/<lang>/`; it needs
 `yq` (mikefarah v4), `git`, `cc`, `c++`, `nm`, `flock` and `tar`.
 `grammars.sh list` shows installed revisions. Without a toolchain:
-`Calamus::SyntaxLanguage.install("python", "json")` downloads prebuilt
+`TextEditUtil::SyntaxLanguage.install("python", "json")` downloads prebuilt
 packs (Linux x64/arm64; raises `TreeSitter::GrammarPacks::Error`).
 
-Compile flag: `-Dcalamus_checks` makes `BufferIterator`s raise
+Compile flag: `-Dtexteditutil_checks` makes `BufferIterator`s raise
 `StaleIteratorError` when used after an edit.
 
 ## Minimal use
 
 ```crystal
-editor = Calamus::Editor.new
+editor = TextEditUtil::Editor.new
 buffer = editor.buffers.create("name", "text\n")
 view = editor.open_view(buffer)
-view.run(Calamus::Actions::SelectAll.new, Calamus::Actions::Delete.new)
+view.run(TextEditUtil::Actions::SelectAll.new, TextEditUtil::Actions::Delete.new)
 buffer.to_s
 view.selections.describe
 ```
 
-Kakoune key → action: each struct in `Calamus::Actions` names its key in
-its doc comment (`grep -rn "Kakoune" lib/calamus/src/calamus/actions`).
+Kakoune key → action: each struct in `TextEditUtil::Actions` names its key in
+its doc comment (`grep -rn "Kakoune" lib/texteditutil/src/texteditutil/actions`).
 Enum arguments accept symbols (`Goto.new(:buffer_end)`).
 
 ## Conventions that trip agents
@@ -80,7 +80,7 @@ Enum arguments accept symbols (`Goto.new(:buffer_end)`).
   `Registers` has no `[]?`. Dynamic registers `%` `.` `#` are read-only.
 - Option values are stored as given: do not mutate an array/set after
   assigning it. `COMPLETERS` accepts a tuple
-  (`{Calamus::Completers::Words.new}`).
+  (`{TextEditUtil::Completers::Words.new}`).
 - Regex dialect is Kakoune's: `.` matches newlines (use `\N` or `(?S)` to
   exclude), `^`/`$` are line anchors, no POSIX `[[:class:]]`, `\u` takes
   **6** hex digits, unknown escapes raise, lookarounds take no quantifiers
@@ -91,7 +91,7 @@ Enum arguments accept symbols (`Goto.new(:buffer_end)`).
   are left unchanged when it is raised.
 - `Buffer#syntax` returns `nil` unless `Options::FILETYPE` is set and a
   grammar named that is installed. `editor.buffers.open(path)` sets
-  `FILETYPE` from the path or `#!` line (with `require "calamus/syntax"`);
+  `FILETYPE` from the path or `#!` line (with `require "texteditutil/syntax"`);
   `buffers.create` does not. It reparses edits on each call;
   `SyntaxNode`s are valid until the next reparse.
 - A missing query file (`highlights.scm`, `textobjects.scm`, `locals.scm`,
@@ -122,7 +122,7 @@ Enum arguments accept symbols (`Goto.new(:buffer_end)`).
 
 ## Configuration
 
-`scope[Calamus::Options::X] = value` on an `Editor`, `Buffer` or `View`;
+`scope[TextEditUtil::Options::X] = value` on an `Editor`, `Buffer` or `View`;
 lower scopes inherit. `scope.unset(option)`, `scope.local?(option)`.
 
 | Option | Type | Default |
@@ -145,7 +145,7 @@ lower scopes inherit. `scope.unset(option)`, `scope.local?(option)`.
 
 Setting an option fires `OptionChanged(scope, option)`.
 
-Query directories: `Calamus::SyntaxLanguage.directories` (array of
+Query directories: `TextEditUtil::SyntaxLanguage.directories` (array of
 `QueryDirectory(path, QueryConvention::Nvim | Helix)`), searched in order;
 defaults are the tree-sitter and nvim-treesitter directories under
 `$XDG_DATA_HOME` (or `~/.local/share`) and `/usr/share/nvim/runtime`, then
@@ -187,36 +187,36 @@ All public; no `:nodoc:` API is meant for other projects (the `:nodoc:`
 items — regex engine, undo tree, UTF-8 helpers, `unsafe_fetch` — are
 internals).
 
-- **Actions**: subclass `Calamus::Action`, implement
-  `def call(view : Calamus::View) : Nil`; override `def insert_mode? : Bool`
+- **Actions**: subclass `TextEditUtil::Action`, implement
+  `def call(view : TextEditUtil::View) : Nil`; override `def insert_mode? : Bool`
   to return `true` for actions valid in insert mode. Run nested actions
-  with `view.run`. Raise `Calamus::ActionError` for user-facing failures.
+  with `view.run`. Raise `TextEditUtil::ActionError` for user-facing failures.
 
   ```crystal
-  record Shout < Calamus::Action do
-    def call(view : Calamus::View) : Nil
+  record Shout < TextEditUtil::Action do
+    def call(view : TextEditUtil::View) : Nil
       view.selections.upcase
     end
   end
   ```
 
-- **Completers**: subclass `Calamus::Completer`, implement
-  `def complete(view : Calamus::View) : Calamus::Completion?` returning
+- **Completers**: subclass `TextEditUtil::Completer`, implement
+  `def complete(view : TextEditUtil::View) : TextEditUtil::Completion?` returning
   `Completion.new(candidates, range)` with
   `Completion::Candidate.new(text, info = nil)` and the buffer range the
   candidate replaces; return `nil` for no candidates. Register via
-  `scope[Calamus::Options::COMPLETERS] = [My.new, Calamus::Completers::Words.new] of Calamus::Completer`.
-- **Options**: `MY = Calamus::Option(T).new("my_option", default)`; read and
+  `scope[TextEditUtil::Options::COMPLETERS] = [My.new, TextEditUtil::Completers::Words.new] of TextEditUtil::Completer`.
+- **Options**: `MY = TextEditUtil::Option(T).new("my_option", default)`; read and
   write like built-ins.
 - **Events**: any struct or value; `scope.hooks.run(MyEvent.new(...))`
   runs editor, then buffer, then view handlers.
   `hooks.on(Type, group: "g", once: false, always: false) { |e| }`,
   `hooks.remove("g")`, `scope.without_hooks { }` (skips all but `always`).
-- **Languages**: `Calamus::SyntaxLanguage.register(language, name)` for a
+- **Languages**: `TextEditUtil::SyntaxLanguage.register(language, name)` for a
   grammar under another name; `SyntaxLanguage.directories.unshift(QueryDirectory.new(path))`
   for own queries; `SyntaxLanguage#query(QueryKind::X)` returns a
   `LanguageQuery` with `each_capture`/`each_match` for custom captures.
-- **Selectors**: `Calamus::Selectors.*(buffer, selection, ...)` return
+- **Selectors**: `TextEditUtil::Selectors.*(buffer, selection, ...)` return
   `Selection?` and can be used inside custom actions with
   `view.selections` editing methods (`replace`, `insert`, `edit_each`,
   `reselect`).

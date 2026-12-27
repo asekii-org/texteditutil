@@ -1,7 +1,7 @@
-# calamus
+# texteditutil
 
 A headless text editing backend for Crystal, ported from
-[Kakoune](https://kakoune.org). Calamus holds the text, selections and
+[Kakoune](https://kakoune.org). TextEditUtil holds the text, selections and
 history of an editor and performs Kakoune's normal and insert mode operations
 on them: a line-based buffer with an undo tree, diff-based reload and change
 tracking, multiple selections, text object selectors, a regex engine that
@@ -17,33 +17,33 @@ Add the shard to `shard.yml` and run `shards install`:
 
 ```yaml
 dependencies:
-  calamus:
-    github: asekii-org/calamus
+  texteditutil:
+    github: asekii-org/texteditutil
 ```
 
-Calamus needs Crystal 1.22.3 or later. The syntax layer also needs a C
+TextEditUtil needs Crystal 1.22.3 or later. The syntax layer also needs a C
 compiler and tree-sitter grammars (see [Syntax](#syntax)).
 
 ## Usage
 
 ```crystal
-require "calamus"          # buffers, selections, actions, registers, regex
-require "calamus/syntax"   # adds the tree-sitter layer
+require "texteditutil"          # buffers, selections, actions, registers, regex
+require "texteditutil/syntax"   # adds the tree-sitter layer
 ```
 
 ```crystal
-editor = Calamus::Editor.new
+editor = TextEditUtil::Editor.new
 buffer = editor.buffers.create("scratch", "hello world\nfoo bar\n")
 view = editor.open_view(buffer)
 
 view.run(
-  Calamus::Actions::SelectWord.new(:next_start), # Kakoune w
-  Calamus::Actions::ChangeCase.new(:upper),      # Kakoune ~
+  TextEditUtil::Actions::SelectWord.new(:next_start), # Kakoune w
+  TextEditUtil::Actions::ChangeCase.new(:upper),      # Kakoune ~
 )
 buffer.to_s              # => "HELLO world\nfoo bar\n"
 view.selections.describe # => "1.1,1.6"
 
-view.run(Calamus::Actions::Undo.new)
+view.run(TextEditUtil::Actions::Undo.new)
 buffer.to_s              # => "hello world\nfoo bar\n"
 ```
 
@@ -72,17 +72,17 @@ buffer, a buffer from the editor.
 ### Buffers
 
 ```crystal
-buffer = Calamus::Buffer.new("one\ntwo\n")
-buffer.insert(Calamus::Coord.new(1, 0), "1.5\n")
-buffer.replace(Calamus::Coord.new(0, 0)...Calamus::Coord.new(0, 3), "ONE")
-buffer.erase(Calamus::Coord.new(1, 0)...Calamus::Coord.new(2, 0))
+buffer = TextEditUtil::Buffer.new("one\ntwo\n")
+buffer.insert(TextEditUtil::Coord.new(1, 0), "1.5\n")
+buffer.replace(TextEditUtil::Coord.new(0, 0)...TextEditUtil::Coord.new(0, 3), "ONE")
+buffer.erase(TextEditUtil::Coord.new(1, 0)...TextEditUtil::Coord.new(2, 0))
 buffer.commit_undo_group
 buffer.undo
 
 buffer.changes_since(timestamp)      # edits since a #timestamp
 buffer.line_modifications(timestamp) # the same, by lines
 
-file = Calamus::Buffer.read("notes.txt")
+file = TextEditUtil::Buffer.read("notes.txt")
 file.save                            # to its own file
 file.save("copy.txt", force: true)
 file.reload if file.changed_on_disk?
@@ -100,8 +100,8 @@ selection. Its edit methods work on every selection at once and can be used
 without a view:
 
 ```crystal
-buffer = Calamus::Buffer.new("foo bar\n")
-list = Calamus::SelectionList.parse(buffer, "1.1,1.3 1.5,1.7")
+buffer = TextEditUtil::Buffer.new("foo bar\n")
+list = TextEditUtil::SelectionList.parse(buffer, "1.1,1.3 1.5,1.7")
 list.replace("x")
 buffer.to_s     # => "x x\n"
 list.describe   # => "1.1,1.1 1.3,1.3"
@@ -112,7 +112,7 @@ function of a buffer and a selection.
 
 ### Actions
 
-`Calamus::Actions` holds one struct per Kakoune command; each doc comment
+`TextEditUtil::Actions` holds one struct per Kakoune command; each doc comment
 names its key. Enum arguments accept symbols.
 
 | Group | Actions |
@@ -123,13 +123,13 @@ names its key. Enum arguments accept symbols.
 | Insert mode | `EnterInsert`, `Type`, `EraseBefore`, `EraseAfter`, `MoveInsertCursor`, `InsertRegister`, `ExitInsert`, `RepeatLastInsert`, `CommitUndoGroup`, `UpdateCompletion`, `ExplicitComplete`, `SelectCandidate`, `ToggleAutoComplete` |
 | Search | `Search`, `SearchNext`, `SelectMatches`, `SplitMatches`, `KeepMatching`, `UseSelectionAsPattern` |
 | History, registers, buffers | `Undo`, `MoveInHistory`, `UndoSelections`, `SaveSelections`, `RestoreSelections`, `PushJump`, `JumpBackward`, `JumpForward`, `ToggleMacroRecording`, `ReplayMacro`, `SwitchBuffer`, `GotoLastBuffer`, `GotoFile` |
-| Syntax (`calamus/syntax`) | `SelectNode`, `ExpandNode`, `ShrinkNode`, `SelectChildren`, `SelectSibling`, `SelectMatchingNode`, `SelectTextObject`, `GotoTextObject`, `SelectReferences`, `GotoDefinition`, `Rename`, `DeleteNode`, `RaiseNode`, `SwapNode`, `IndentByTree` |
+| Syntax (`texteditutil/syntax`) | `SelectNode`, `ExpandNode`, `ShrinkNode`, `SelectChildren`, `SelectSibling`, `SelectMatchingNode`, `SelectTextObject`, `GotoTextObject`, `SelectReferences`, `GotoDefinition`, `Rename`, `DeleteNode`, `RaiseNode`, `SwapNode`, `IndentByTree` |
 
 New actions subclass `Action`:
 
 ```crystal
-record Shout < Calamus::Action do
-  def call(view : Calamus::View) : Nil
+record Shout < TextEditUtil::Action do
+  def call(view : TextEditUtil::View) : Nil
     view.selections.upcase
   end
 end
@@ -141,12 +141,12 @@ view.run(Shout.new)
 
 ```crystal
 view.run(
-  Calamus::Actions::EnterInsert.new(:append),
-  Calamus::Actions::Type.new(" fo"),
-  Calamus::Actions::UpdateCompletion.new,
+  TextEditUtil::Actions::EnterInsert.new(:append),
+  TextEditUtil::Actions::Type.new(" fo"),
+  TextEditUtil::Actions::UpdateCompletion.new,
 )
 view.completion.try &.candidates # => [Candidate("foobar"), …]
-view.run(Calamus::Actions::SelectCandidate.new, Calamus::Actions::ExitInsert.new)
+view.run(TextEditUtil::Actions::SelectCandidate.new, TextEditUtil::Actions::ExitInsert.new)
 ```
 
 `Options::COMPLETERS` lists the completers tried in order, the first with
@@ -157,8 +157,8 @@ return a `Completion` from `#complete(view)`.
 ### Search
 
 ```crystal
-view.run(Calamus::Actions::SelectAll.new,
-         Calamus::Actions::SelectMatches.new(Calamus::Pattern.new(%q(\d+))))
+view.run(TextEditUtil::Actions::SelectAll.new,
+         TextEditUtil::Actions::SelectMatches.new(TextEditUtil::Pattern.new(%q(\d+))))
 ```
 
 `Pattern.new(source)` compiles a regex in Kakoune's dialect (see
@@ -168,13 +168,13 @@ searches backward. Actions without a pattern use the `/` register.
 ### Options and hooks
 
 ```crystal
-editor[Calamus::Options::INDENTWIDTH] = 2
-buffer[Calamus::Options::INDENTWIDTH] = 0   # tabs, in this buffer only
+editor[TextEditUtil::Options::INDENTWIDTH] = 2
+buffer[TextEditUtil::Options::INDENTWIDTH] = 0   # tabs, in this buffer only
 
-WRAP = Calamus::Option(Int32).new("wrap_width", 80)
+WRAP = TextEditUtil::Option(Int32).new("wrap_width", 80)
 
-editor.hooks.on(Calamus::BufferCreate, group: "setup") do |event|
-  event.buffer[Calamus::Options::TABSTOP] = 4
+editor.hooks.on(TextEditUtil::BufferCreate, group: "setup") do |event|
+  event.buffer[TextEditUtil::Options::TABSTOP] = 4
 end
 editor.hooks.remove("setup")
 ```
@@ -230,9 +230,9 @@ far moves push to.
 ### Syntax
 
 ```crystal
-require "calamus/syntax"
+require "texteditutil/syntax"
 
-buffer[Calamus::Options::FILETYPE] = "python"
+buffer[TextEditUtil::Options::FILETYPE] = "python"
 if syntax = buffer.syntax
   syntax.highlights(0...10) # => [Highlight(range, "keyword.function"), …]
   syntax.folds
@@ -240,8 +240,8 @@ if syntax = buffer.syntax
   syntax.text_objects("function")
   syntax.diagnostics             # => [SyntaxDiagnostic(range, severity, message), …]
   syntax.symbols                 # => nested SyntaxSymbol outline
-  syntax.selection_ranges(Calamus::Coord.new(1, 2))
-  syntax.node(Calamus::Coord.new(1, 2))
+  syntax.selection_ranges(TextEditUtil::Coord.new(1, 2))
+  syntax.node(TextEditUtil::Coord.new(1, 2))
 end
 ```
 
@@ -267,7 +267,7 @@ index.hover(buffer, coord)       # => [TreeSitter::Index::Hover(language, line, 
 index.symbols("pars")            # => [{name, kind, SyntaxLocation}]
 index.callers(buffer, coord)     # => [SyntaxCall(name, definition, calls)]
 index.rename(buffer, coord, "new_name") # => {path => [ranges]}
-view.run(Calamus::Actions::GotoDefinition.new, Calamus::Actions::Rename.new("new_name"))
+view.run(TextEditUtil::Actions::GotoDefinition.new, TextEditUtil::Actions::Rename.new("new_name"))
 ```
 
 ## Formats
@@ -342,7 +342,7 @@ character raises `PatternError`.
 | `RegisterError` | an unknown or read-only register |
 | `PatternError` | a regex does not compile (an `ArgumentError`) |
 | `HookError` | hook handlers raised; holds their errors |
-| `StaleIteratorError` | a `BufferIterator` outlived an edit (with `-Dcalamus_checks`) |
+| `StaleIteratorError` | a `BufferIterator` outlived an edit (with `-Dtexteditutil_checks`) |
 
 ## License
 

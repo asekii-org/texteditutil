@@ -1,10 +1,10 @@
 require "../spec_helper"
-require "../../src/calamus/syntax"
+require "../../src/texteditutil/syntax"
 require "treesitter/fixture"
 require "file_utils"
 
 private SYNTAX_QUERIES = begin
-  root = File.tempname("calamus-syntax-queries")
+  root = File.tempname("texteditutil-syntax-queries")
   {
     "spec-json/highlights.scm" => <<-SCM,
       (number) @number
@@ -668,7 +668,7 @@ end
 
 describe SyntaxIndex do
   it "resolves names across buffers and files" do
-    root = File.tempname("calamus-index")
+    root = File.tempname("texteditutil-index")
     Dir.mkdir_p(root)
     library = File.join(File.realpath(root), "lib.json")
     File.write(library, %({\n  // Adds two numbers.\n  "add": "sub",\n  "sub": 1\n}\n))
@@ -720,7 +720,7 @@ end
 
 describe "BufferManager#open with syntax" do
   it "sets the filetype from the file name" do
-    path = File.tempname("calamus-filetype", ".json")
+    path = File.tempname("texteditutil-filetype", ".json")
     File.write(path, "{}\n")
     begin
       editor = Editor.new

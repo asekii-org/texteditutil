@@ -10,10 +10,10 @@ Add the shard to ``shard.yml`` and run ``shards install``:
 .. code-block:: yaml
 
    dependencies:
-     calamus:
-       github: asekii-org/calamus
+     texteditutil:
+       github: asekii-org/texteditutil
 
-Calamus needs Crystal 1.22.3 or later. It depends on ``unicodeutil``
+TextEditUtil needs Crystal 1.22.3 or later. It depends on ``unicodeutil``
 and on ``treesitter``; the latter is only compiled into programs that
 require the syntax layer, and then needs a C compiler to build the
 tree-sitter runtime it vendors (see `Syntax <syntax.rst>`_).
@@ -23,11 +23,11 @@ Requiring
 
 .. code-block:: crystal
 
-   require "calamus"          # buffers, selections, actions, registers, regex
-   require "calamus/syntax"   # adds the tree-sitter layer on top
+   require "texteditutil"          # buffers, selections, actions, registers, regex
+   require "texteditutil/syntax"   # adds the tree-sitter layer on top
 
-Everything lives in the ``Calamus`` module. The examples in these guides
-spell it out; ``include Calamus`` shortens them.
+Everything lives in the ``TextEditUtil`` module. The examples in these guides
+spell it out; ``include TextEditUtil`` shortens them.
 
 The model
 =========
@@ -57,20 +57,20 @@ A first edit
 
 .. code-block:: crystal
 
-   require "calamus"
+   require "texteditutil"
 
-   editor = Calamus::Editor.new
+   editor = TextEditUtil::Editor.new
    buffer = editor.buffers.create("scratch", "hello world\nfoo bar\n")
    view = editor.open_view(buffer)
 
    view.run(
-     Calamus::Actions::SelectWord.new(:next_start),
-     Calamus::Actions::ChangeCase.new(:upper),
+     TextEditUtil::Actions::SelectWord.new(:next_start),
+     TextEditUtil::Actions::ChangeCase.new(:upper),
    )
    buffer.to_s              # => "HELLO world\nfoo bar\n"
    view.selections.describe # => "1.1,1.6"
 
-   view.run(Calamus::Actions::Undo.new)
+   view.run(TextEditUtil::Actions::Undo.new)
    buffer.to_s              # => "hello world\nfoo bar\n"
 
 A view starts with one selection on the first character. ``SelectWord``
@@ -97,8 +97,8 @@ end:
 
 .. code-block:: crystal
 
-   buffer = Calamus::Buffer.new("abc\n")
-   buffer.erase(Calamus::Coord.new(0, 0)...Calamus::Coord.new(0, 2))
+   buffer = TextEditUtil::Buffer.new("abc\n")
+   buffer.erase(TextEditUtil::Coord.new(0, 0)...TextEditUtil::Coord.new(0, 2))
    buffer.to_s # => "c\n"
 
 Selection descriptions (``SelectionList#describe``, ``.parse``) use
