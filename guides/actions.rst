@@ -1,3 +1,10 @@
+..
+   ---
+   title: Actions
+   description: Run editing commands on a view, write your own, and look up the built-in ones.
+   tags: [actions, editing, kakoune]
+   ---
+
 =======
 Actions
 =======

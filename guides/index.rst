@@ -1,3 +1,10 @@
+..
+   ---
+   title: TextEditUtil guides
+   description: What the library does, and what each guide covers.
+   tags: [overview]
+   ---
+
 ===================
 TextEditUtil guides
 ===================

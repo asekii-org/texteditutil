@@ -1,3 +1,10 @@
+..
+   ---
+   title: Search and regex
+   description: Search strings and buffers with a linear-time port of the Kakoune regex engine.
+   tags: [search, regex]
+   ---
+
 ================
 Search and regex
 ================

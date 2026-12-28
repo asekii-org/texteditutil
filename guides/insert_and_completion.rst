@@ -1,3 +1,10 @@
+..
+   ---
+   title: Insert mode and completion
+   description: Type in insert mode, complete words, and write completers of your own.
+   tags: [insert-mode, completion]
+   ---
+
 ==========================
 Insert mode and completion
 ==========================

@@ -1,3 +1,10 @@
+..
+   ---
+   title: Buffers
+   description: Create and edit buffers, undo changes, follow edits, and read and write files.
+   tags: [buffers, undo, files]
+   ---
+
 =======
 Buffers
 =======
