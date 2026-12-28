@@ -1,3 +1,10 @@
+..
+   ---
+   title: Syntax
+   description: Add tree-sitter highlights, folds, indentation, text objects and node actions to buffers.
+   tags: [syntax, tree-sitter, highlighting, diagnostics]
+   ---
+
 ======
 Syntax
 ======

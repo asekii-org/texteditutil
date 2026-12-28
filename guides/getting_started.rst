@@ -1,3 +1,10 @@
+..
+   ---
+   title: Getting started
+   description: Install the shard, learn how its parts fit together, and make a first edit.
+   tags: [installation, editor, coordinates]
+   ---
+
 ===============
 Getting started
 ===============

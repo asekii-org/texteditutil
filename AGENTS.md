@@ -3,7 +3,8 @@
 Crystal shard: a headless Kakoune-style text editing backend (buffers,
 multiple selections, actions, registers, macros, regex, completion, optional
 tree-sitter syntax). No UI, terminal input or command line. Human docs:
-`README.md`, `guides/*.rst`; API docs: `crystal docs`.
+`README.md`, `guides/*.rst`; API docs: `crystal docs`. Every guide starts with a
+comment holding `title`, `description` and `tags` as YAML front matter.
 
 ## Install
 

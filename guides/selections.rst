@@ -1,3 +1,10 @@
+..
+   ---
+   title: Selections
+   description: Edit through many selections at once, and shape, describe and restore them.
+   tags: [selections, multiple-cursors, editing]
+   ---
+
 ==========
 Selections
 ==========

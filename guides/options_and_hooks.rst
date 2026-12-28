@@ -1,3 +1,10 @@
+..
+   ---
+   title: Options and hooks
+   description: Set options and handle events on the editor, a buffer or a view.
+   tags: [options, hooks, events]
+   ---
+
 =================
 Options and hooks
 =================

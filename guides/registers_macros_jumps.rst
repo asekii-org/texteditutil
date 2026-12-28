@@ -1,3 +1,10 @@
+..
+   ---
+   title: Registers, macros and jumps
+   description: Yank and paste through registers, replay macros, and return to earlier selections.
+   tags: [registers, macros, jumps, paste]
+   ---
+
 ===========================
 Registers, macros and jumps
 ===========================
